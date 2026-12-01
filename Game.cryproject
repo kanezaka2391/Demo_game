@@ -1,0 +1,79 @@
+{
+    "console_commands": {},
+    "console_variables": {
+        "sys_target_platforms": "pc,ps4,xboxone,linux",
+        "sys_vr_support": "1"
+    },
+    "content": {
+        "assets": [
+            "Assets"
+        ],
+        "code": [
+            "Code"
+        ],
+        "libs": [
+            {
+                "name": "Demo",
+                "shared": {
+                    "any": "",
+                    "win_x64": "",
+                    "win_x86": ""
+                }
+            }
+        ]
+    },
+    "info": {
+        "guid": "cf957e42-2f59-03e6-d8cf-b05b3f1ee178",
+        "name": "Demo_"
+    },
+    "require": {
+        "engine": "engine-5.7-Source",
+        "plugins": [
+            {
+                "guid": "",
+                "path": "CryDefaultEntities",
+                "type": "EType::Native"
+            },
+            {
+                "guid": "",
+                "path": "CryOpenVR",
+                "type": "EType::Native"
+            },
+            {
+                "guid": "",
+                "path": "CryScaleformSchematyc",
+                "type": "EType::Native"
+            },
+            {
+                "guid": "",
+                "path": "CrySensorSystem",
+                "type": "EType::Native"
+            },
+            {
+                "guid": "",
+                "path": "CryPerceptionSystem",
+                "type": "EType::Native"
+            },
+            {
+                "guid": "",
+                "path": "CryScaleform",
+                "type": "EType::Native"
+            },
+            {
+                "guid": "",
+                "path": "bin/win_x64/Game.dll",
+                "type": "EType::Native"
+            },
+            {
+                "guid": "",
+                "path": "CryGamePlatform",
+                "platforms": [
+                    "PS4"
+                ],
+                "type": "EType::Native"
+            }
+        ]
+    },
+    "type": "",
+    "version": 4
+}

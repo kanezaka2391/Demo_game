@@ -1,0 +1,14 @@
+<UIElements name="OutputTest">
+    <UIElement name="Output">
+        <GFx file="Output.gfx" layer="10" flags="eFUI_MOUSEEVENTS|eFUI_CONSOLE_MOUSE">
+            <Events>
+                <Event name="onBtn1Click" desc="Button 1 clicked">
+                    <String name="msg" desc="Message from button"/>
+                </Event>
+            </Events>
+            <Constraints>
+                <Align mode="dynamic" valign="center" halign="center"/>
+            </Constraints>
+        </GFx>
+    </UIElement>
+</UIElements>

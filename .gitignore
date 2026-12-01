@@ -1,0 +1,54 @@
+# Ignore large/generated folders
+/bin/
+/editor/
+/solutions/
+/user/
+/user(1)/
+/logbackups/
+/rc_out_PC_pure/
+
+
+# Ignore compilation and runtime logs, temp files
+*.log
+*.tmp
+error.jpeg
+error.rjpg
+compile_commands.json
+
+
+# Ignore all pak packaged files
+*.pak
+*.pak.info
+
+
+# Ignore all Assets except levels and libs
+/Assets/*
+!/Assets/levels/
+!/Assets/libs/
+!/Assets/levels/**
+!/Assets/libs/**
+
+
+# Ignore CryEngine project cache and user config
+*.cryproject.user
+*.cryproject.data
+*.bak
+*.bak2
+
+
+# Ignore Visual Studio cache
+.vs/
+*.sdf
+*.opensdf
+*.suo
+*.user
+*.VC.db
+
+# Ignore all generated User cache folders and their variants
+User*/
+**/User*/
+
+# Ignore cache directories
+*.Cache/
+Cache/
+Shaders/Cache/

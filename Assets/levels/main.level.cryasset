@@ -1,0 +1,49 @@
+<AssetMetadata version="0" type="Level" guid="a04ffdf1-e1f8-afa0-cc5a-53f31fbf3bd6" source="" timestamp="1796038789">
+ <Files>
+  <File path="main/main.level"/>
+ </Files>
+ <Dependencies>
+  <Path usageCount="1">%ENGINE%/EngineAssets/Shading/default.env</Path>
+  <Path>%editor%/objects/mtlplane.cgf</Path>
+  <Path>%engine%/config/defaultscripts/compressionpolicy.xml</Path>
+  <Path>%engine%/engineassets/icons/averagememoryusage.dds</Path>
+  <Path>%engine%/engineassets/icons/highmemoryusage.dds</Path>
+  <Path>%engine%/engineassets/icons/livepreview.dds</Path>
+  <Path>%engine%/engineassets/objects/primitive_cube.cgf</Path>
+  <Path>%engine%/engineassets/objects/primitive_plane.cgf</Path>
+  <Path>%engine%/engineassets/textures/grey.dds</Path>
+  <Path usageCount="1">libs/environmentpresets/example.env</Path>
+  <Path usageCount="1">libs/environmentpresets/main.env</Path>
+  <Path usageCount="1">libs/environmentpresets/new.env</Path>
+  <Path usageCount="1">libs/environmentpresets/rendertest.env</Path>
+  <Path usageCount="1">libs/environmentpresets/smalltown.env</Path>
+  <Path usageCount="1">libs/environmentpresets/vr_demo.env</Path>
+  <Path>objects/architecture/paths/wooden_pathway/woodpath_1m_curve.cgf</Path>
+  <Path>objects/architecture/paths/wooden_pathway/woodpath_2m.cgf</Path>
+  <Path>objects/architecture/paths/wooden_pathway/woodpath_2m_end_broken.cgf</Path>
+  <Path>objects/architecture/paths/wooden_pathway/woodpath_2m_end_broken_lod1.cgf</Path>
+  <Path>objects/architecture/paths/wooden_pathway/woodpath_2m_end_broken_lod2.cgf</Path>
+  <Path>objects/architecture/paths/wooden_pathway/woodpath_2m_lod1.cgf</Path>
+  <Path>objects/architecture/paths/wooden_pathway/woodpath_rock_stair.cgf</Path>
+  <Path>objects/architecture/paths/wooden_pathway/woodpath_rock_stair_lod1.cgf</Path>
+  <Path>objects/architecture/paths/wooden_pathway/woodpath_rock_stair_lod2.cgf</Path>
+  <Path>objects/debug/transformchk.cgf</Path>
+  <Path>objects/default/primitive_cube.cgf</Path>
+  <Path>objects/human/character.cdf</Path>
+  <Path>objects/human/character.cgf</Path>
+  <Path>objects/human/character.fbm/std_eye_r_albedo.dds</Path>
+  <Path>objects/human/character.fbm/std_tongue_albedo.dds</Path>
+  <Path>objects/human/character.fbm/std_upper_teeth_spec.dds</Path>
+  <Path>objects/human/character_skeleton.chr</Path>
+  <Path>objects/quest2/leftcontroller.cdf</Path>
+  <Path>objects/quest2/leftcontroller.chr</Path>
+  <Path>objects/quest2/leftcontroller_leftlowpoly.skin</Path>
+  <Path>objects/quest2/rightcontroller.cdf</Path>
+  <Path>objects/quest2/rightcontroller.chr</Path>
+  <Path>objects/quest2/rightcontroller_rightlowpoly.skin</Path>
+  <Path>objects/test/character_notextures.mtl</Path>
+  <Path>objects/test/crosshair.mtl</Path>
+  <Path>objects/test/crosshair.mtl</Path>
+  <Path>scripts/ai/factions.xml</Path>
+ </Dependencies>
+</AssetMetadata>

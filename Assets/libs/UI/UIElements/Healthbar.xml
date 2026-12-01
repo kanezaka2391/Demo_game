@@ -1,0 +1,9 @@
+<UIElements name="HUD">
+	<UIElement name="Healthbar">
+		<GFx file="Healthbar.gfx" layer="0">
+			<Constraints>
+				<Align mode="dynamic" valign="bottom" halign="left"/>
+			</Constraints>
+		</GFx>
+	</UIElement>
+</UIElements>
