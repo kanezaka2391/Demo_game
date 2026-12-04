@@ -1,6 +1,6 @@
 <download name="main" type="Map">
  <index src="filelist.xml" dest="filelist.xml"/>
  <files>
-  <file src="level.pak" dest="level.pak" size="44944959" md5="777a250386d96a786c86c9c5edb3bd99"/>
+  <file src="level.pak" dest="level.pak" size="44943898" md5="0857f310a32bc6868783aa79d201a4d7"/>
  </files>
 </download>

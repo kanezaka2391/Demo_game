@@ -1018,7 +1018,9 @@ void CPlayerComponent::ProcessEvent(const SEntityEvent &event) {
                                                EHmdController ctrlId,
                                                const HmdTrackingState& ts,
                                                SVRHandGrabState &grabState,
-                                               bool isLeftHand) {
+                                               bool isLeftHand,
+                                               bool& handHitEntity33) {
+          handHitEntity33 = false;
           if (!pCtrl || !pController)
             return;
           if (!(ts.statusFlags & eHmdStatus_PositionTracked) || !(ts.statusFlags & eHmdStatus_OrientationTracked))
@@ -1030,16 +1032,16 @@ void CPlayerComponent::ProcessEvent(const SEntityEvent &event) {
 
           // --- Grip 和 Trigger 按键状态 ---
           const bool gripPressed     = pController->IsButtonPressed(ctrlId, eKI_Motion_OpenVR_Grip);
-          const bool triggerPressed  = pController->IsButtonPressed(ctrlId, eKI_Motion_OpenVR_TriggerBtn);
+          const bool triggerPressed  = false; // Reserved; Trigger no longer participates in grab/release.
 
           const bool gripJustPressed    = gripPressed && !grabState.wasGripPressed;
-          const bool triggerJustPressed = triggerPressed && !grabState.wasTriggerPressed;
+          const bool triggerJustPressed = false; // Reserved; kept as an explicit disabled placeholder.
           
           bool doRelease = false;
           if (grabState.currentGrabMode == SVRHandGrabState::EGrabMode::Relative) {
               doRelease = !gripPressed && grabState.wasGripPressed;
           } else if (grabState.currentGrabMode == SVRHandGrabState::EGrabMode::SnapToCenter) {
-              doRelease = !triggerPressed && grabState.wasTriggerPressed;
+              // SnapToCenter is retained for compatibility but Trigger release is disabled.
           }
 
           grabState.wasGripPressed    = gripPressed;
@@ -1084,23 +1086,11 @@ void CPlayerComponent::ProcessEvent(const SEntityEvent &event) {
               if (!m_pCachedFlashPlayer)
                 m_pCachedFlashPlayer = FindFlashPlayerFromEntity(pRayHitEntity);
               if (m_pCachedFlashPlayer) {
-                const bool availablePlain = m_pCachedFlashPlayer->IsAvailable("SetRayCursorPos");
-                const bool availableRoot = m_pCachedFlashPlayer->IsAvailable("_root.SetRayCursorPos");
-                const bool availableGlobal = m_pCachedFlashPlayer->IsAvailable("_global.SetRayCursorPos");
-
-                const char* invokePath = nullptr;
-                if (availableRoot)
-                  invokePath = "_root.SetRayCursorPos";
-                else if (availablePlain)
-                  invokePath = "SetRayCursorPos";
-                else if (availableGlobal)
-                  invokePath = "_global.SetRayCursorPos";
-
-                const float flashV = bFlipV ? 1.0f - v : v;
+                const float flashV = v;
                 SFlashVarValue args[2] = { SFlashVarValue(u), SFlashVarValue(flashV) };
-                if (invokePath) {
-                  m_pCachedFlashPlayer->Invoke(invokePath, args, 2);
-                }
+                m_pCachedFlashPlayer->Invoke("_root.SetRayCursorPos", args, 2);
+                m_bRayCursorVisible = true;
+                handHitEntity33 = true;
               }
             }
           }
@@ -1151,25 +1141,17 @@ void CPlayerComponent::ProcessEvent(const SEntityEvent &event) {
           // =========================================================
           if (grabState.grabbedEntityId == INVALID_ENTITYID) {
             // ---------- 未持物：检测抓取 ----------
-            if ((gripJustPressed || triggerJustPressed) && hasHit && hit.pCollider) {
+            if (gripJustPressed && hasHit && hit.pCollider) {
               IEntity* pTarget = gEnv->pEntitySystem->GetEntityFromPhysics(hit.pCollider);
               if (pTarget && pTarget != m_pEntity) {
                 Vec3 objPos = pTarget->GetWorldPos();
                 Quat objRot = pTarget->GetWorldRotation();
                 Quat invCtrl = ctrlWorldRot.GetInverted();
 
-                // 区分抓取模式
-                if (triggerJustPressed) {
-                  // Trigger -> 吸附到手心 (Snap To Center)
-                  grabState.currentGrabMode    = SVRHandGrabState::EGrabMode::SnapToCenter;
-                  grabState.grabLocalOffset    = Vec3(0, 0, 0);       // 吸附到控制器原点
-                  grabState.grabLocalRotOffset = Quat::CreateIdentity(); // 与控制器旋转完全一致
-                } else {
-                  // Grip -> 保持相对位置 (Relative)
-                  grabState.currentGrabMode    = SVRHandGrabState::EGrabMode::Relative;
-                  grabState.grabLocalOffset    = invCtrl * (objPos - ctrlWorldPos);
-                  grabState.grabLocalRotOffset = invCtrl * objRot;
-                }
+                // Grip -> 保持相对位置 (Relative)
+                grabState.currentGrabMode    = SVRHandGrabState::EGrabMode::Relative;
+                grabState.grabLocalOffset    = invCtrl * (objPos - ctrlWorldPos);
+                grabState.grabLocalRotOffset = invCtrl * objRot;
 
                 grabState.grabbedEntityId = pTarget->GetId();
                 grabState.ResetHistory();
@@ -1239,8 +1221,18 @@ void CPlayerComponent::ProcessEvent(const SEntityEvent &event) {
           }
         };
 
-        handleControllerInteraction(pLeftCtrl, m_leftHandController, leftTS, m_grabLeft, true);
-        handleControllerInteraction(pRightCtrl, m_rightHandController, rightTS, m_grabRight, false);
+        bool leftHit = false;
+        bool rightHit = false;
+        handleControllerInteraction(pLeftCtrl, m_leftHandController, leftTS, m_grabLeft,
+                                    true, leftHit);
+        handleControllerInteraction(pRightCtrl, m_rightHandController, rightTS, m_grabRight,
+                                    false, rightHit);
+
+        if (!leftHit && !rightHit && m_bRayCursorVisible && m_pCachedFlashPlayer) {
+          SFlashVarValue hideArgs[2] = { SFlashVarValue(-1.0f), SFlashVarValue(-1.0f) };
+          m_pCachedFlashPlayer->Invoke("_root.SetRayCursorPos", hideArgs, 2);
+          m_bRayCursorVisible = false;
+        }
 
         // === 关节动画控制 (Trigger, Grip, Joystick) ===
         // 使用 IAnimationOperatorQueue 来设置关节旋转

@@ -192,6 +192,7 @@ protected:
 	SVRHandGrabState m_grabLeft;
 	SVRHandGrabState m_grabRight;
 	IFlashPlayer* m_pCachedFlashPlayer = nullptr;
+	bool m_bRayCursorVisible = false;
 
 	// 日志回调
 	CPlayerLogCallback* m_pLogCallback = nullptr;
