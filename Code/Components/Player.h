@@ -10,6 +10,7 @@
 #include <CryAnimation/ICryAnimation.h>
 #include <CrySystem/VR/IHMDDevice.h>
 #include <CrySystem/Scaleform/IFlashUI.h>
+#include <CrySystem/Scaleform/IFlashPlayer.h>
 #include <CrySystem/ILog.h>
 
 struct IUIElement;
@@ -30,7 +31,7 @@ private:
 ////////////////////////////////////////////////////////
 // Represents a player participating in gameplay
 ////////////////////////////////////////////////////////
-class CPlayerComponent final : public IEntityComponent
+class CPlayerComponent final : public IEntityComponent, public IFSCommandHandler
 {
 	enum class EInputFlagType
 	{
@@ -53,6 +54,7 @@ public:
 public:
 	CPlayerComponent() = default;
 	virtual ~CPlayerComponent();
+	virtual void HandleFSCommand(const char* pCommand, const char* pArgs, void* pUserData = 0) override;
 
 	void OutputToUI(const char* text);
 	friend class CPlayerLogCallback;
@@ -192,6 +194,7 @@ protected:
 	SVRHandGrabState m_grabLeft;
 	SVRHandGrabState m_grabRight;
 	IFlashPlayer* m_pCachedFlashPlayer = nullptr;
+	bool m_fsCommandHandlerRegistered = false;
 	bool m_bRayCursorVisible = false;
 
 	// 日志回调

@@ -97,11 +97,32 @@ void CPlayerComponent::Initialize() {
 }
 
 CPlayerComponent::~CPlayerComponent() {
+  if (m_fsCommandHandlerRegistered && m_pCachedFlashPlayer) {
+    m_pCachedFlashPlayer->SetFSCommandHandler(nullptr);
+    m_fsCommandHandlerRegistered = false;
+  }
   if (gEnv->pLog && m_pLogCallback) {
     gEnv->pLog->RemoveCallback(m_pLogCallback);
     delete m_pLogCallback;
     m_pLogCallback = nullptr;
   }
+}
+
+void CPlayerComponent::HandleFSCommand(const char* pCommand, const char* pArgs, void* pUserData) {
+  if (!pCommand || strcmp(pCommand, "ButtonPressed") != 0)
+    return;
+
+  const char* buttonName = pArgs ? pArgs : "";
+  if (strcmp(buttonName, "TestButton1") == 0) {
+    if (gEnv && gEnv->pConsole) {
+      const bool consoleVisible = gEnv->pConsole->GetStatus();
+      gEnv->pConsole->ShowConsole(!consoleVisible);
+      CryLogAlways("[UIButton] TestButton1 pressed, console %s", consoleVisible ? "hidden" : "shown");
+    }
+    return;
+  }
+
+  CryLogAlways("[UIButton] ButtonPressed received for '%s'", buttonName);
 }
 
 // 输出实体骨骼关节信息（调试用）
@@ -1032,10 +1053,10 @@ void CPlayerComponent::ProcessEvent(const SEntityEvent &event) {
 
           // --- Grip 和 Trigger 按键状态 ---
           const bool gripPressed     = pController->IsButtonPressed(ctrlId, eKI_Motion_OpenVR_Grip);
-          const bool triggerPressed  = false; // Reserved; Trigger no longer participates in grab/release.
+          const bool triggerPressed  = pController->IsButtonPressed(ctrlId, eKI_Motion_OpenVR_Trigger);
 
           const bool gripJustPressed    = gripPressed && !grabState.wasGripPressed;
-          const bool triggerJustPressed = false; // Reserved; kept as an explicit disabled placeholder.
+          const bool triggerJustPressed = triggerPressed && !grabState.wasTriggerPressed;
           
           bool doRelease = false;
           if (grabState.currentGrabMode == SVRHandGrabState::EGrabMode::Relative) {
@@ -1086,9 +1107,17 @@ void CPlayerComponent::ProcessEvent(const SEntityEvent &event) {
               if (!m_pCachedFlashPlayer)
                 m_pCachedFlashPlayer = FindFlashPlayerFromEntity(pRayHitEntity);
               if (m_pCachedFlashPlayer) {
+                if (!m_fsCommandHandlerRegistered) {
+                  m_pCachedFlashPlayer->SetFSCommandHandler(this);
+                  m_fsCommandHandlerRegistered = true;
+                }
                 const float flashV = v;
-                SFlashVarValue args[2] = { SFlashVarValue(u), SFlashVarValue(flashV) };
-                m_pCachedFlashPlayer->Invoke("_root.SetRayCursorPos", args, 2);
+                SFlashVarValue args[3] = {
+                  SFlashVarValue(u),
+                  SFlashVarValue(flashV),
+                  SFlashVarValue(triggerJustPressed)
+                };
+                m_pCachedFlashPlayer->Invoke("_root.SetRayCursorPos", args, 3);
                 m_bRayCursorVisible = true;
                 handHitEntity33 = true;
               }
