@@ -27,6 +27,8 @@ add_sources("Components_uber.cpp"
     SOURCE_GROUP "Components"
 		"Components/Player.cpp"
 		"Components/Player.h"
+		"Components/CVRUIInteractor.cpp"
+		"Components/CVRUIInteractor.h"
 )
 
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/CVarOverrides.h")

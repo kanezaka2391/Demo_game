@@ -2,6 +2,7 @@
 #pragma once
 
 #include <cstring>
+#include <CryMath/Cry_Vector3.h>
 #include <CryEntitySystem/IEntityComponent.h>
 #include <CryMath/Cry_Quat.h>
 
@@ -10,11 +11,11 @@
 #include <CryAnimation/ICryAnimation.h>
 #include <CrySystem/VR/IHMDDevice.h>
 #include <CrySystem/Scaleform/IFlashUI.h>
-#include <CrySystem/Scaleform/IFlashPlayer.h>
 #include <CrySystem/ILog.h>
 
+#include "CVRUIInteractor.h"
+
 struct IUIElement;
-struct IFlashPlayer;
 
 // 日志回调类
 class CPlayerLogCallback : public ILogCallback
@@ -31,7 +32,7 @@ private:
 ////////////////////////////////////////////////////////
 // Represents a player participating in gameplay
 ////////////////////////////////////////////////////////
-class CPlayerComponent final : public IEntityComponent, public IFSCommandHandler
+class CPlayerComponent final : public IEntityComponent
 {
 	enum class EInputFlagType
 	{
@@ -54,7 +55,6 @@ public:
 public:
 	CPlayerComponent() = default;
 	virtual ~CPlayerComponent();
-	virtual void HandleFSCommand(const char* pCommand, const char* pArgs, void* pUserData = 0) override;
 
 	void OutputToUI(const char* text);
 	friend class CPlayerLogCallback;
@@ -193,9 +193,7 @@ protected:
 
 	SVRHandGrabState m_grabLeft;
 	SVRHandGrabState m_grabRight;
-	IFlashPlayer* m_pCachedFlashPlayer = nullptr;
-	bool m_fsCommandHandlerRegistered = false;
-	bool m_bRayCursorVisible = false;
+	CVRUIInteractor m_vrUIInteractor;
 
 	// 日志回调
 	CPlayerLogCallback* m_pLogCallback = nullptr;

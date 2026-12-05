@@ -26,54 +26,8 @@
 #include <DefaultComponents/Input/InputComponent.h>
 
 #include <CrySystem/Scaleform/IFlashUI.h>
-#include <CrySystem/Scaleform/IFlashPlayer.h>
-#include <Cry3DEngine/IMaterial.h>
-#include <CryRenderer/IShader.h>
-#include <CryRenderer/ITexture.h>
 
 namespace {
-static bool bFlipV = true;
-
-static IFlashPlayer* FindFlashPlayerFromEntity(IEntity* pEntity) {
-  if (!pEntity)
-    return nullptr;
-
-  IEntityRender* pEntityRender = pEntity->GetRenderInterface();
-  if (!pEntityRender)
-    return nullptr;
-
-  for (int slot = 0; slot < pEntity->GetSlotCount(); ++slot) {
-    IMaterial* pMaterial = pEntityRender->GetRenderMaterial(slot);
-    if (!pMaterial)
-      continue;
-
-    for (int subIndex = -1; subIndex < pMaterial->GetSubMtlCount(); ++subIndex) {
-      IMaterial* pSubMaterial = subIndex < 0 ? pMaterial : pMaterial->GetSafeSubMtl(subIndex);
-      if (!pSubMaterial)
-        continue;
-
-      const SShaderItem& shaderItem = pSubMaterial->GetShaderItem();
-      if (!shaderItem.m_pShaderResources)
-        continue;
-
-      for (int texSlot = 0; texSlot < EFTT_MAX; ++texSlot) {
-        SEfResTexture* pTexture = shaderItem.m_pShaderResources->GetTexture((EEfResTextures)texSlot);
-        IDynTextureSource* pDynTexSource = pTexture ? pTexture->m_Sampler.m_pDynTexSource : nullptr;
-        IFlashPlayer* pFlashPlayer = pDynTexSource
-            ? (IFlashPlayer*)pDynTexSource->GetSourceTemp(IDynTextureSource::DTS_I_FLASHPLAYER)
-            : nullptr;
-        if (pFlashPlayer) {
-          CryLogAlways("[FlashFind] Found Flash player on entity '%s'", pEntity->GetName());
-          return pFlashPlayer;
-        }
-      }
-    }
-  }
-
-  CryLogAlways("[FlashFind] No Flash player found on entity '%s'", pEntity->GetName());
-  return nullptr;
-}
-
 static void RegisterPlayerComponent(Schematyc::IEnvRegistrar &registrar) {
   Schematyc::CEnvRegistrationScope scope =
       registrar.Scope(IEntity::GetEntityScopeGUID());
@@ -97,32 +51,11 @@ void CPlayerComponent::Initialize() {
 }
 
 CPlayerComponent::~CPlayerComponent() {
-  if (m_fsCommandHandlerRegistered && m_pCachedFlashPlayer) {
-    m_pCachedFlashPlayer->SetFSCommandHandler(nullptr);
-    m_fsCommandHandlerRegistered = false;
-  }
   if (gEnv->pLog && m_pLogCallback) {
     gEnv->pLog->RemoveCallback(m_pLogCallback);
     delete m_pLogCallback;
     m_pLogCallback = nullptr;
   }
-}
-
-void CPlayerComponent::HandleFSCommand(const char* pCommand, const char* pArgs, void* pUserData) {
-  if (!pCommand || strcmp(pCommand, "ButtonPressed") != 0)
-    return;
-
-  const char* buttonName = pArgs ? pArgs : "";
-  if (strcmp(buttonName, "TestButton1") == 0) {
-    if (gEnv && gEnv->pConsole) {
-      const bool consoleVisible = gEnv->pConsole->GetStatus();
-      gEnv->pConsole->ShowConsole(!consoleVisible);
-      CryLogAlways("[UIButton] TestButton1 pressed, console %s", consoleVisible ? "hidden" : "shown");
-    }
-    return;
-  }
-
-  CryLogAlways("[UIButton] ButtonPressed received for '%s'", buttonName);
 }
 
 // 输出实体骨骼关节信息（调试用）
@@ -1093,36 +1026,7 @@ void CPlayerComponent::ProcessEvent(const SEntityEvent &event) {
           IEntity* pRayHitEntity = hasHit && hit.pCollider
               ? gEnv->pEntitySystem->GetEntityFromPhysics(hit.pCollider)
               : nullptr;
-          IMaterial* pHitMaterial = pRayHitEntity ? pRayHitEntity->GetMaterial() : nullptr;
-          const bool hitEntity33 = pRayHitEntity &&
-              (strcmp(pRayHitEntity->GetName(), "Entity-33") == 0 ||
-               (pHitMaterial && strstr(pHitMaterial->GetName(), "objects/test/crosshair")));
-          if (hitEntity33) {
-            float u = 0.0f;
-            float v = 0.0f;
-            const int returnedEntityId = gEnv->pRenderer->GetDetailedRayHitInfo(
-                hit.pCollider, ctrlWorldPos, ctrlForward, maxRayDist, &u, &v);
-
-            if (returnedEntityId >= 0) {
-              if (!m_pCachedFlashPlayer)
-                m_pCachedFlashPlayer = FindFlashPlayerFromEntity(pRayHitEntity);
-              if (m_pCachedFlashPlayer) {
-                if (!m_fsCommandHandlerRegistered) {
-                  m_pCachedFlashPlayer->SetFSCommandHandler(this);
-                  m_fsCommandHandlerRegistered = true;
-                }
-                const float flashV = v;
-                SFlashVarValue args[3] = {
-                  SFlashVarValue(u),
-                  SFlashVarValue(flashV),
-                  SFlashVarValue(triggerJustPressed)
-                };
-                m_pCachedFlashPlayer->Invoke("_root.SetRayCursorPos", args, 3);
-                m_bRayCursorVisible = true;
-                handHitEntity33 = true;
-              }
-            }
-          }
+          handHitEntity33 = m_vrUIInteractor.Update(hit.pCollider, pRayHitEntity, ctrlWorldPos, ctrlForward, maxRayDist, triggerJustPressed);
 
           // Draw the ray through AuxGeom so visibility does not depend on loading a debug mesh.
           gEnv->pRenderer->GetIRenderAuxGeom()->DrawLine(
@@ -1257,11 +1161,7 @@ void CPlayerComponent::ProcessEvent(const SEntityEvent &event) {
         handleControllerInteraction(pRightCtrl, m_rightHandController, rightTS, m_grabRight,
                                     false, rightHit);
 
-        if (!leftHit && !rightHit && m_bRayCursorVisible && m_pCachedFlashPlayer) {
-          SFlashVarValue hideArgs[2] = { SFlashVarValue(-1.0f), SFlashVarValue(-1.0f) };
-          m_pCachedFlashPlayer->Invoke("_root.SetRayCursorPos", hideArgs, 2);
-          m_bRayCursorVisible = false;
-        }
+        m_vrUIInteractor.UpdateVisibility(leftHit, rightHit);
 
         // === 关节动画控制 (Trigger, Grip, Joystick) ===
         // 使用 IAnimationOperatorQueue 来设置关节旋转
