@@ -9,6 +9,7 @@
 
 
 # Ignore compilation and runtime logs, temp files
+*.swd
 *.log
 *.tmp
 error.jpeg
