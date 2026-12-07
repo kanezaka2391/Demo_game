@@ -78,7 +78,7 @@ bool CVRPlayerHands::UpdateGrabAndRay(IEntity* pCtrl, EHmdController ctrlId, con
 		spawnParams.sName = isLeftHand ? "VR_Ray_Left" : "VR_Ray_Right";
 		pRayEntity = gEnv->pEntitySystem->SpawnEntity(spawnParams);
 		if (pRayEntity) {
-			pRayEntity->LoadGeometry(0, "Editor/Objects/box.cgf");
+			pRayEntity->LoadGeometry(0, "% engine% / EngineAssets / Objects / primitive_pyramid.cgf");
 			grabState.pointerRayEntityId = pRayEntity->GetId();
 			pCtrl->AttachChild(pRayEntity, SChildAttachParams(IEntity::ATTACHMENT_KEEP_TRANSFORMATION));
 		}
