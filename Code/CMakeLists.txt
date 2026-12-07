@@ -35,6 +35,8 @@ add_sources("Components_uber.cpp"
 		"Components/CVRPlayerAnimator.h"
 		"Components/CVRPlayerHands.cpp"
 		"Components/CVRPlayerHands.h"
+		"Components/CPlayerUI.cpp"
+		"Components/CPlayerUI.h"
 )
 
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/CVarOverrides.h")

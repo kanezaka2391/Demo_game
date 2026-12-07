@@ -10,27 +10,12 @@
 #include <DefaultComponents/Audio/ListenerComponent.h>
 #include <CryAnimation/ICryAnimation.h>
 #include <CrySystem/VR/IHMDDevice.h>
-#include <CrySystem/Scaleform/IFlashUI.h>
-#include <CrySystem/ILog.h>
 
 #include "CVRUIInteractor.h"
 #include "CVRPlayerInput.h"
 #include "CVRPlayerAnimator.h"
 #include "CVRPlayerHands.h"
-
-struct IUIElement;
-
-// 日志回调类
-class CPlayerLogCallback : public ILogCallback
-{
-public:
-	CPlayerLogCallback(class CPlayerComponent* pPlayer) : m_pPlayer(pPlayer) {}
-	virtual void OnWriteToConsole(const char* sText, bool bNewLine) override;
-	virtual void OnWriteToFile(const char* sText, bool bNewLine) override {}
-
-private:
-	class CPlayerComponent* m_pPlayer;
-};
+#include "CPlayerUI.h"
 
 ////////////////////////////////////////////////////////
 // Represents a player participating in gameplay
@@ -60,7 +45,6 @@ public:
 	virtual ~CPlayerComponent();
 
 	void OutputToUI(const char* text);
-	friend class CPlayerLogCallback;
 
 	// IEntityComponent
 	virtual void Initialize() override;
@@ -100,8 +84,6 @@ protected:
 
 	// 输出实体骨骼关节信息（调试用）
 	void DumpEntitySkeletonJoints(const char* entityName);
-	void UpdateDebugUI(const char* text);
-	void LogToUI(const char* msg);
 
 	// Start remote method declarations
 protected:
@@ -153,11 +135,5 @@ protected:
 	CVRPlayerHands m_vrHands;
 	CVRUIInteractor m_vrUIInteractor;
 
-	// 日志回调
-	CPlayerLogCallback* m_pLogCallback = nullptr;
-
-	// UI 元素
-	IUIElement* m_pHealthbarUI = nullptr;
-	IUIElement* m_pOutputUI = nullptr;
-	bool m_bLogUIActive = true;
+	CPlayerUI m_playerUI;
 };

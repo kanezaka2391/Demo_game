@@ -49,11 +49,6 @@ void CPlayerComponent::Initialize() {
 }
 
 CPlayerComponent::~CPlayerComponent() {
-  if (gEnv->pLog && m_pLogCallback) {
-    gEnv->pLog->RemoveCallback(m_pLogCallback);
-    delete m_pLogCallback;
-    m_pLogCallback = nullptr;
-  }
 }
 
 // 输出实体骨骼关节信息（调试用）
@@ -134,35 +129,6 @@ void CPlayerComponent::InitializeLocalPlayer()
     return;
   }
 
-  // 加载 UI
-  if (gEnv->pFlashUI) {
-    m_pHealthbarUI = gEnv->pFlashUI->GetUIElement("Healthbar");
-    if (m_pHealthbarUI) {
-      if (m_pHealthbarUI->GetInstances()->GetCount() > 0) {
-        m_pHealthbarUI = m_pHealthbarUI->GetInstances()->Next();
-      }
-      m_pHealthbarUI->SetVisible(false);
-      CryLog("Healthbar UI loaded (Hidden by default)");
-    }
-
-    m_pOutputUI = gEnv->pFlashUI->GetUIElement("Output");
-    if (m_pOutputUI) {
-      if (m_pOutputUI->GetInstances()->GetCount() > 0) {
-        m_pOutputUI = m_pOutputUI->GetInstances()->Next();
-      }
-      m_pOutputUI->SetVisible(false); // 初始隐藏
-      m_bLogUIActive = false;
-      CryLogAlways("VR Debug Console Initialized (Hidden).");
-    }
-  }
-
-  // 注册并立即挂载日志回调 (只有激活时才挂载)
-  m_pLogCallback = new CPlayerLogCallback(this);
-  if (gEnv->pLog && m_bLogUIActive) {
-    gEnv->pLog->AddCallback(m_pLogCallback);
-    CryLogAlways("Log callback created and attached.");
-  }
-
   // 强制关闭引擎原生日志（如果你希望一开始引擎的黄色日志也不显示，可以取消注释以下代码）
   /*
   if (auto *pCVar = gEnv->pConsole->GetCVar("con_display_last_messages"))
@@ -237,6 +203,7 @@ void CPlayerComponent::InitializeLocalPlayer()
     return;
   }
 
+  m_playerUI.Initialize(m_pInputComponent);
   m_vrInput.Initialize(m_pInputComponent,
                        [this](int inputFlag, int activationMode) {
                          HandleInputFlagChange(static_cast<EInputFlag>(inputFlag),
@@ -251,73 +218,6 @@ void CPlayerComponent::InitializeLocalPlayer()
   DumpEntitySkeletonJoints("LeftController-1");
   DumpEntitySkeletonJoints("RightController-1");
   DumpEntitySkeletonJoints("Body_Player");
-
-  // 打开控制台 (F1)
-  m_pInputComponent->RegisterAction(
-      "player", "open_console", [this](int activationMode, float value) {
-        if (activationMode == eAAM_OnPress && gEnv && gEnv->pConsole) {
-          gEnv->pConsole->ShowConsole(true);
-        }
-      });
-  m_pInputComponent->BindAction("player", "open_console", eAID_KeyboardMouse,
-                                EKeyId::eKI_F1);
-
-  // 切换日志 UI 显示/隐藏 (F2)
-  m_pInputComponent->RegisterAction(
-      "player", "toggle_log_ui", [this](int activationMode, float value) {
-        if (activationMode == eAAM_OnPress && m_pOutputUI) {
-          m_bLogUIActive = !m_bLogUIActive;
-
-          CryLogAlways("[UI Toggle] State: %s",
-                       m_bLogUIActive ? "ACTIVE" : "INACTIVE");
-
-          if (m_bLogUIActive) {
-
-            m_pOutputUI->SetVisible(true);
-
-            // 重新挂载日志钩子
-            if (m_pLogCallback)
-              gEnv->pLog->AddCallback(m_pLogCallback);
-
-            if (m_pHealthbarUI)
-              m_pHealthbarUI->SetVisible(true);
-
-            // 恢复引擎日志显示
-            if (auto *pCVar =
-                    gEnv->pConsole->GetCVar("con_display_last_messages"))
-              pCVar->Set(4);
-            if (auto *pCVar =
-                    gEnv->pConsole->GetCVar("con_display_last_messages_max"))
-              pCVar->Set(5);
-          } else {
-            // 彻底拔掉日志钩子，断开所有联系
-            if (m_pLogCallback)
-              gEnv->pLog->RemoveCallback(m_pLogCallback);
-
-            m_pOutputUI->SetVisible(false);
-
-            if (m_pHealthbarUI)
-              m_pHealthbarUI->SetVisible(false);
-
-            // 强制关闭引擎原生日志
-            if (auto *pCVar =
-                    gEnv->pConsole->GetCVar("con_display_last_messages"))
-              pCVar->Set(0);
-            if (auto *pCVar =
-                    gEnv->pConsole->GetCVar("con_display_last_messages_max"))
-              pCVar->Set(0);
-            if (auto *pCVar =
-                    gEnv->pConsole->GetCVar("con_display_last_messages_time"))
-              pCVar->Set(0);
-            if (auto *pCVar = gEnv->pConsole->GetCVar("r_displayinfo"))
-              pCVar->Set(0);
-
-            gEnv->pConsole->ExecuteString("cls");
-          }
-        }
-      });
-  m_pInputComponent->BindAction("player", "toggle_log_ui", eAID_KeyboardMouse,
-                                EKeyId::eKI_F2);
 
   // Temporarily disabled for VR stability A/B: this diagnostic-only action
   // map is not used by normal player movement or interaction.
@@ -622,30 +522,7 @@ void CPlayerComponent::ProcessEvent(const SEntityEvent &event) {
       // Standalone camera follows through the player hierarchy; Sandbox
       // camera follow is applied explicitly above.
     }
-    // 每帧渲染 UI
-    if (m_pHealthbarUI) {
-      if (!m_bLogUIActive && m_pHealthbarUI->IsVisible()) {
-        m_pHealthbarUI->SetVisible(false);
-      } else if (m_bLogUIActive && m_pHealthbarUI->IsVisible()) {
-        auto pPlayer = m_pHealthbarUI->GetFlashPlayer();
-        if (pPlayer) {
-          pPlayer->Advance(frameTime);
-          pPlayer->Render();
-        }
-      }
-    }
-    if (m_pOutputUI) {
-      if (!m_bLogUIActive && m_pOutputUI->IsVisible()) {
-        m_pOutputUI->SetVisible(false);
-      } else if (m_bLogUIActive && m_pOutputUI->IsVisible()) {
-        auto pPlayer = m_pOutputUI->GetFlashPlayer();
-        if (pPlayer) {
-          pPlayer->Advance(frameTime);
-          pPlayer->Render();
-        }
-      }
-    }
-
+    m_playerUI.Update(frameTime);
     // === VR 手柄可视化，同步到玩家子实体（OpenVR） ===
     if (hmdActive) {
       IHmdManager *pHmdManager = gEnv->pSystem->GetHmdManager();
@@ -932,6 +809,8 @@ void CPlayerComponent::Revive(const Matrix34 &transform) {
   m_mouseDeltaRotation = ZERO;
 }
 
+void CPlayerComponent::OutputToUI(const char* text) { m_playerUI.OutputLog(text); }
+
 void CPlayerComponent::HandleInputFlagChange(
     const CEnumFlags<EInputFlag> flags,
     const CEnumFlags<EActionActivationMode> activationMode,
@@ -957,64 +836,3 @@ void CPlayerComponent::HandleInputFlagChange(
   }
 }
 
-void CPlayerComponent::UpdateDebugUI(const char *text) {
-  if (m_pOutputUI && m_bLogUIActive) {
-    SUIArguments args;
-    args.AddArgument(text);
-    m_pOutputUI->CallFunction("_global.UpdateLogText", args);
-  }
-}
-
-void CPlayerComponent::LogToUI(const char *msg) {
-  CryLogAlways("%s", msg);
-  if (m_pOutputUI && m_bLogUIActive) {
-    SUIArguments args;
-    args.AddArgument(msg);
-    m_pOutputUI->CallFunction("_global.UpdateLogText", args);
-  }
-}
-void CPlayerComponent::OutputToUI(const char *text) {
-  // 如果 UI 未激活，直接跳过，防止递归导致的崩溃
-  if (!m_bLogUIActive || !m_pOutputUI)
-    return;
-
-  // 防止递归
-  static bool s_isUpdating = false;
-  if (s_isUpdating)
-    return;
-
-  // 限制输出频率（每帧最多一次，或每秒60次）
-  static float s_lastOutputTime = 0.0f;
-  float currentTime = gEnv->pTimer->GetCurrTime();
-  if (currentTime - s_lastOutputTime < 0.016f) // 约60fps
-  {
-    // 频率太高，丢弃本次输出
-    return;
-  }
-  s_lastOutputTime = currentTime;
-
-  s_isUpdating = true;
-
-  SUIArguments args;
-  args.AddArgument(text);
-  m_pOutputUI->CallFunction("_global.UpdateLogText", args);
-
-  s_isUpdating = false;
-}
-
-void CPlayerLogCallback::OnWriteToConsole(const char *sText, bool bNewLine) {
-  // 防止递归调用
-  static bool s_isLogging = false;
-  if (s_isLogging)
-    return;
-  s_isLogging = true;
-
-  if (m_pPlayer) {
-    string msg = sText;
-    if (bNewLine)
-      msg += "\n";
-    m_pPlayer->OutputToUI(msg.c_str());
-  }
-
-  s_isLogging = false;
-}
