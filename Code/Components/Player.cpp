@@ -6,7 +6,6 @@
 
 #include <CryCore/StaticInstanceList.h>
 #include <CryNetwork/Rmi.h>
-#include <CryRenderer/IRenderAuxGeom.h>
 #include <CryRenderer/IRenderer.h>
 #include <CrySchematyc/Env/Elements/EnvComponent.h>
 
@@ -16,9 +15,7 @@
 // 添加物理相关头文件
 #include <CryPhysics/physinterface.h>
 // 添加动画相关头文件（角色与骨骼接口）
-#include <CryAnimation/IAnimationPoseModifier.h>
 #include <CryAnimation/ICryAnimation.h>
-#include <CryExtension/CryCreateClassInstance.h>
 
 #include <DefaultComponents/Audio/ListenerComponent.h>
 #include <DefaultComponents/Cameras/CameraComponent.h>
@@ -324,55 +321,6 @@ void CPlayerComponent::InitializeLocalPlayer()
 
   // Temporarily disabled for VR stability A/B: this diagnostic-only action
   // map is not used by normal player movement or interaction.
-#if 0
-  // === VR 输入映射测试注册 ===
-  m_pInputComponent->RegisterAction(
-      "vrtest", "code001_touchpad_btn",
-      [this](int activationMode, float value) {
-        CryLogAlways("VRTEST code001 touchpad_btn act=%d val=%.3f",
-                     activationMode, value);
-      });
-  m_pInputComponent->BindAction("vrtest", "code001_touchpad_btn",
-                                eAID_KeyboardMouse,
-                                EKeyId::eKI_Motion_OpenVR_TouchPadBtn);
-  m_pInputComponent->RegisterAction(
-      "vrtest", "code101_touchpad_x", [this](int activationMode, float value) {
-        CryLogAlways("VRTEST code101 touchpad_x act=%d val=%.3f",
-                     activationMode, value);
-      });
-  m_pInputComponent->BindAction("vrtest", "code101_touchpad_x",
-                                eAID_KeyboardMouse,
-                                EKeyId::eKI_Motion_OpenVR_TouchPad_X);
-  m_pInputComponent->RegisterAction(
-      "vrtest", "code102_touchpad_y", [this](int activationMode, float value) {
-        CryLogAlways("VRTEST code102 touchpad_y act=%d val=%.3f",
-                     activationMode, value);
-      });
-  m_pInputComponent->BindAction("vrtest", "code102_touchpad_y",
-                                eAID_KeyboardMouse,
-                                EKeyId::eKI_Motion_OpenVR_TouchPad_Y);
-  m_pInputComponent->RegisterAction(
-      "vrtest", "code201_trigger", [this](int activationMode, float value) {
-        CryLogAlways("VRTEST code201 trigger act=%d val=%.3f", activationMode,
-                     value);
-      });
-  m_pInputComponent->BindAction("vrtest", "code201_trigger", eAID_KeyboardMouse,
-                                EKeyId::eKI_Motion_OpenVR_Trigger);
-  m_pInputComponent->RegisterAction(
-      "vrtest", "code302_system", [this](int activationMode, float value) {
-        CryLogAlways("VRTEST code302 system act=%d val=%.3f", activationMode,
-                     value);
-      });
-  m_pInputComponent->BindAction("vrtest", "code302_system", eAID_KeyboardMouse,
-                                EKeyId::eKI_Motion_OpenVR_System);
-  m_pInputComponent->RegisterAction(
-      "vrtest", "code303_grip", [this](int activationMode, float value) {
-        CryLogAlways("VRTEST code303 grip act=%d val=%.3f", activationMode,
-                     value);
-      });
-  m_pInputComponent->BindAction("vrtest", "code303_grip", eAID_KeyboardMouse,
-                                EKeyId::eKI_Motion_OpenVR_Grip);
-#endif
 
   // 鼠标旋转（VR模式下忽略）
   m_pInputComponent->RegisterAction("player", "mouse_rotateyaw",
@@ -843,192 +791,6 @@ void CPlayerComponent::ProcessEvent(const SEntityEvent &event) {
 
     // Temporarily disabled for VR stability A/B. Normal gameplay controller
     // polling above remains enabled; this block only emits VRTEST diagnostics.
-#if 0
-    // === OpenVR 详细输入轮询与编码输出 ===
-    // A/X 按键需要重新编译引擎后才能使用 eKI_Motion_OpenVR_A
-    {
-      IHmdManager *pHmdManager = gEnv->pSystem->GetHmdManager();
-      IHmdDevice *pHmdDevice =
-          pHmdManager ? pHmdManager->GetHmdDevice() : nullptr;
-      const IHmdController *pCtrl =
-          pHmdDevice ? pHmdDevice->GetController() : nullptr;
-      if (pCtrl) {
-        struct BtnState {
-          bool press = false;
-          bool touch = false;
-        };
-        auto dumpCtrl = [&](EHmdController cid, const char *tag) {
-          // 所有 CryEngine OpenVR 支持的按钮
-          BtnState tp, grip, sys, appmenu, trigBtn, btnA;
-          tp.press = pCtrl->IsButtonPressed(cid, eKI_Motion_OpenVR_TouchPadBtn);
-          tp.touch = pCtrl->IsButtonTouched(cid, eKI_Motion_OpenVR_TouchPadBtn);
-          grip.press = pCtrl->IsButtonPressed(cid, eKI_Motion_OpenVR_Grip);
-          grip.touch = pCtrl->IsButtonTouched(cid, eKI_Motion_OpenVR_Grip);
-          sys.press = pCtrl->IsButtonPressed(cid, eKI_Motion_OpenVR_System);
-          sys.touch = pCtrl->IsButtonTouched(cid, eKI_Motion_OpenVR_System);
-          appmenu.press =
-              pCtrl->IsButtonPressed(cid, eKI_Motion_OpenVR_ApplicationMenu);
-          appmenu.touch =
-              pCtrl->IsButtonTouched(cid, eKI_Motion_OpenVR_ApplicationMenu);
-          trigBtn.press =
-              pCtrl->IsButtonPressed(cid, eKI_Motion_OpenVR_TriggerBtn);
-          trigBtn.touch =
-              pCtrl->IsButtonTouched(cid, eKI_Motion_OpenVR_TriggerBtn);
-          // A/X 按键 - 按下和触摸状态
-          btnA.press = pCtrl->IsButtonPressed(cid, eKI_Motion_OpenVR_A);
-          btnA.touch = pCtrl->IsButtonTouched(cid, eKI_Motion_OpenVR_A);
-
-          float trig = pCtrl->GetTriggerValue(cid, eKI_Motion_OpenVR_Trigger);
-          float gripVal = pCtrl->GetGripValue(cid); // 新增：Grip 模拟值
-          Vec2 pad =
-              pCtrl->GetThumbStickValue(cid, eKI_Motion_OpenVR_TouchPad_X);
-
-          // 静态变量用于检测变化（左右各一组）
-          static bool prev_tp_press_L = false, prev_tp_touch_L = false,
-                      prev_grip_press_L = false, prev_grip_touch_L = false;
-          static bool prev_tp_press_R = false, prev_tp_touch_R = false,
-                      prev_grip_press_R = false, prev_grip_touch_R = false;
-          static bool prev_sys_press_L = false, prev_sys_touch_L = false,
-                      prev_appmenu_press_L = false,
-                      prev_appmenu_touch_L = false;
-          static bool prev_sys_press_R = false, prev_sys_touch_R = false,
-                      prev_appmenu_press_R = false,
-                      prev_appmenu_touch_R = false;
-          static bool prev_trigBtn_press_L = false,
-                      prev_trigBtn_press_R = false;
-          static bool prev_btnA_press_L = false, prev_btnA_press_R = false;
-          static bool prev_btnA_touch_L = false,
-                      prev_btnA_touch_R = false; // A/X 触摸状态
-          static float prev_trig_L = 0.f, prev_trig_R = 0.f;
-          static float prev_grip_L = 0.f, prev_grip_R = 0.f; // Grip 模拟值
-          static float prev_pad_x_L = 0.f, prev_pad_y_L = 0.f;
-          static float prev_pad_x_R = 0.f, prev_pad_y_R = 0.f;
-
-          // 根据动态映射判断是否为左手
-          bool isLeft =
-              m_vrInput.IsControllerMappingInitialized() && (cid == m_vrInput.GetLeftHandController());
-          bool &prev_tp_press = isLeft ? prev_tp_press_L : prev_tp_press_R;
-          bool &prev_tp_touch = isLeft ? prev_tp_touch_L : prev_tp_touch_R;
-          bool &prev_grip_press =
-              isLeft ? prev_grip_press_L : prev_grip_press_R;
-          bool &prev_grip_touch =
-              isLeft ? prev_grip_touch_L : prev_grip_touch_R;
-          bool &prev_sys_press = isLeft ? prev_sys_press_L : prev_sys_press_R;
-          bool &prev_sys_touch = isLeft ? prev_sys_touch_L : prev_sys_touch_R;
-          bool &prev_appmenu_press =
-              isLeft ? prev_appmenu_press_L : prev_appmenu_press_R;
-          bool &prev_appmenu_touch =
-              isLeft ? prev_appmenu_touch_L : prev_appmenu_touch_R;
-          bool &prev_trigBtn_press =
-              isLeft ? prev_trigBtn_press_L : prev_trigBtn_press_R;
-          bool &prev_btnA_press =
-              isLeft ? prev_btnA_press_L : prev_btnA_press_R;
-          bool &prev_btnA_touch =
-              isLeft ? prev_btnA_touch_L : prev_btnA_touch_R; // 新增
-          float &prev_trig = isLeft ? prev_trig_L : prev_trig_R;
-          float &prev_grip = isLeft ? prev_grip_L : prev_grip_R; // 新增
-          float &prev_pad_x = isLeft ? prev_pad_x_L : prev_pad_x_R;
-          float &prev_pad_y = isLeft ? prev_pad_y_L : prev_pad_y_R;
-
-          // TouchPad/Thumbstick 按钮状态变化
-          if (tp.press && !prev_tp_press)
-            CryLogAlways("VRTEST %s thumbstick_click PRESSED", tag);
-          if (!tp.press && prev_tp_press)
-            CryLogAlways("VRTEST %s thumbstick_click RELEASED", tag);
-          if (tp.touch && !prev_tp_touch)
-            CryLogAlways("VRTEST %s thumbstick TOUCHED", tag);
-          if (!tp.touch && prev_tp_touch)
-            CryLogAlways("VRTEST %s thumbstick UNTOUCHED", tag);
-
-          // Grip 按钮状态变化
-          if (grip.press && !prev_grip_press)
-            CryLogAlways("VRTEST %s grip PRESSED", tag);
-          if (!grip.press && prev_grip_press)
-            CryLogAlways("VRTEST %s grip RELEASED", tag);
-          if (grip.touch && !prev_grip_touch)
-            CryLogAlways("VRTEST %s grip TOUCHED", tag);
-          if (!grip.touch && prev_grip_touch)
-            CryLogAlways("VRTEST %s grip UNTOUCHED", tag);
-
-          // System 按钮状态变化
-          if (sys.press && !prev_sys_press)
-            CryLogAlways("VRTEST %s system PRESSED", tag);
-          if (!sys.press && prev_sys_press)
-            CryLogAlways("VRTEST %s system RELEASED", tag);
-          if (sys.touch && !prev_sys_touch)
-            CryLogAlways("VRTEST %s system TOUCHED", tag);
-          if (!sys.touch && prev_sys_touch)
-            CryLogAlways("VRTEST %s system UNTOUCHED", tag);
-
-          // ApplicationMenu (B/Y) 按钮状态变化
-          if (appmenu.press && !prev_appmenu_press)
-            CryLogAlways("VRTEST %s B/Y PRESSED", tag);
-          if (!appmenu.press && prev_appmenu_press)
-            CryLogAlways("VRTEST %s B/Y RELEASED", tag);
-          if (appmenu.touch && !prev_appmenu_touch)
-            CryLogAlways("VRTEST %s B/Y TOUCHED", tag);
-          if (!appmenu.touch && prev_appmenu_touch)
-            CryLogAlways("VRTEST %s B/Y UNTOUCHED", tag);
-
-          // TriggerBtn 按钮状态变化
-          if (trigBtn.press && !prev_trigBtn_press)
-            CryLogAlways("VRTEST %s trigger_click PRESSED", tag);
-          if (!trigBtn.press && prev_trigBtn_press)
-            CryLogAlways("VRTEST %s trigger_click RELEASED", tag);
-
-          // A/X 按键状态变化（按下和触摸）
-          if (btnA.press && !prev_btnA_press)
-            CryLogAlways("VRTEST %s A/X PRESSED", tag);
-          if (!btnA.press && prev_btnA_press)
-            CryLogAlways("VRTEST %s A/X RELEASED", tag);
-          if (btnA.touch && !prev_btnA_touch)
-            CryLogAlways("VRTEST %s A/X TOUCHED", tag);
-          if (!btnA.touch && prev_btnA_touch)
-            CryLogAlways("VRTEST %s A/X UNTOUCHED", tag);
-
-          // Trigger 模拟值变化
-          if (fabsf(trig - prev_trig) > 0.02f)
-            CryLogAlways("VRTEST %s trigger=%.3f", tag, trig);
-
-          // Grip 模拟值变化（新增）
-          if (fabsf(gripVal - prev_grip) > 0.02f)
-            CryLogAlways("VRTEST %s grip_analog=%.3f", tag, gripVal);
-
-          // Thumbstick X/Y 值变化
-          if (fabsf(pad.x - prev_pad_x) > 0.02f)
-            CryLogAlways("VRTEST %s stick_x=%.3f", tag, pad.x);
-          if (fabsf(pad.y - prev_pad_y) > 0.02f)
-            CryLogAlways("VRTEST %s stick_y=%.3f", tag, pad.y);
-
-          // 保存当前状态
-          prev_tp_press = tp.press;
-          prev_tp_touch = tp.touch;
-          prev_grip_press = grip.press;
-          prev_grip_touch = grip.touch;
-          prev_sys_press = sys.press;
-          prev_sys_touch = sys.touch;
-          prev_appmenu_press = appmenu.press;
-          prev_appmenu_touch = appmenu.touch;
-          prev_trigBtn_press = trigBtn.press;
-          prev_btnA_press = btnA.press;
-          prev_btnA_touch = btnA.touch; // 新增
-          prev_trig = trig;
-          prev_grip = gripVal; // 新增
-          prev_pad_x = pad.x;
-          prev_pad_y = pad.y;
-        };
-        // 使用动态映射输出日志
-        if (m_vrInput.IsControllerMappingInitialized()) {
-          if (pCtrl->IsConnected(m_vrInput.GetLeftHandController())) {
-            dumpCtrl(m_vrInput.GetLeftHandController(), "L");
-          }
-          if (pCtrl->IsConnected(m_vrInput.GetRightHandController())) {
-            dumpCtrl(m_vrInput.GetRightHandController(), "R");
-          }
-        }
-      }
-    }
-#endif
   } break;
 
   case Cry::Entity::EEvent::Reset:
