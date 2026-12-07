@@ -10,8 +10,8 @@
 #include <CryRenderer/IRenderer.h>
 
 bool CVRPlayerHands::UpdateGrabAndRay(IEntity* pCtrl, EHmdController ctrlId, const HmdTrackingState& ts,
-                                      const IHmdController* pController, bool isLeftHand,
-                                      Vec3& outHitPoint, bool& outHasHit)
+	const IHmdController* pController, bool isLeftHand,
+	Vec3& outHitPoint, bool& outHasHit)
 {
 	outHasHit = false;
 	if (!pCtrl || !pController || !m_pPlayerEntity || !m_pUIInteractor)
@@ -32,7 +32,8 @@ bool CVRPlayerHands::UpdateGrabAndRay(IEntity* pCtrl, EHmdController ctrlId, con
 	bool doRelease = false;
 	if (grabState.currentGrabMode == SVRHandGrabState::EGrabMode::Relative) {
 		doRelease = !gripPressed && grabState.wasGripPressed;
-	} else if (grabState.currentGrabMode == SVRHandGrabState::EGrabMode::SnapToCenter) {
+	}
+	else if (grabState.currentGrabMode == SVRHandGrabState::EGrabMode::SnapToCenter) {
 		// SnapToCenter is retained for compatibility but Trigger release is disabled.
 	}
 
@@ -55,20 +56,20 @@ bool CVRPlayerHands::UpdateGrabAndRay(IEntity* pCtrl, EHmdController ctrlId, con
 	int objTypes = ent_rigid | ent_sleeping_rigid | ent_static | ent_living | ent_terrain;
 	unsigned rwi_f = rwi_colltype_any | rwi_stop_at_pierceable;
 	int numHits = gEnv->pPhysicalWorld->RayWorldIntersection(
-	    ctrlWorldPos, ctrlForward * maxRayDist, objTypes, rwi_f, &hit, 1, pSkipEnts, nSkip);
+		ctrlWorldPos, ctrlForward * maxRayDist, objTypes, rwi_f, &hit, 1, pSkipEnts, nSkip);
 	const bool hasHit = (numHits > 0 && hit.dist > 0.0f);
 	const Vec3 hitPoint = hasHit ? hit.pt : (ctrlWorldPos + ctrlForward * maxRayDist);
 	outHasHit = hasHit;
 	outHitPoint = hitPoint;
 
 	IEntity* pRayHitEntity = hasHit && hit.pCollider
-	    ? gEnv->pEntitySystem->GetEntityFromPhysics(hit.pCollider)
-	    : nullptr;
+		? gEnv->pEntitySystem->GetEntityFromPhysics(hit.pCollider)
+		: nullptr;
 	const bool handHitEntity33 = m_pUIInteractor->Update(hit.pCollider, pRayHitEntity, ctrlWorldPos, ctrlForward, maxRayDist, triggerJustPressed);
 
 	gEnv->pRenderer->GetIRenderAuxGeom()->DrawLine(
-	    ctrlWorldPos, isLeftHand ? ColorB(0, 180, 255, 255) : ColorB(255, 80, 80, 255),
-	    hitPoint, isLeftHand ? ColorB(0, 180, 255, 255) : ColorB(255, 80, 80, 255), 3.0f);
+		ctrlWorldPos, isLeftHand ? ColorB(0, 180, 255, 255) : ColorB(255, 80, 80, 255),
+		hitPoint, isLeftHand ? ColorB(0, 180, 255, 255) : ColorB(255, 80, 80, 255), 3.0f);
 
 	IEntity* pRayEntity = gEnv->pEntitySystem->GetEntity(grabState.pointerRayEntityId);
 	if (!pRayEntity) {
@@ -93,7 +94,8 @@ bool CVRPlayerHands::UpdateGrabAndRay(IEntity* pCtrl, EHmdController ctrlId, con
 			pRayEntity->SetLocalTM(localTM);
 			if (hasHit)
 				gEnv->pRenderer->GetIRenderAuxGeom()->DrawSphere(hitPoint, 0.04f, ColorB(255, 255, 0, 200));
-		} else {
+		}
+		else {
 			pRayEntity->Hide(true);
 		}
 	}
@@ -120,7 +122,8 @@ bool CVRPlayerHands::UpdateGrabAndRay(IEntity* pCtrl, EHmdController ctrlId, con
 				CryLogAlways("[Grab] %s grabbed '%s'", isLeftHand ? "Left" : "Right", pTarget->GetName());
 			}
 		}
-	} else {
+	}
+	else {
 		IEntity* pGrabbed = gEnv->pEntitySystem->GetEntity(grabState.grabbedEntityId);
 		if (!pGrabbed) {
 			grabState.grabbedEntityId = INVALID_ENTITYID;
@@ -149,8 +152,8 @@ bool CVRPlayerHands::UpdateGrabAndRay(IEntity* pCtrl, EHmdController ctrlId, con
 				setVel.w = m_pPlayerEntity->GetRotation() * ts.pose.angularVelocity;
 				pPhys->Action(&setVel);
 				CryLogAlways("[Throw] %s threw '%s' vel=(%.2f,%.2f,%.2f)",
-				             isLeftHand ? "Left" : "Right", pGrabbed->GetName(),
-				             throwVel.x, throwVel.y, throwVel.z);
+					isLeftHand ? "Left" : "Right", pGrabbed->GetName(),
+					throwVel.x, throwVel.y, throwVel.z);
 			}
 			grabState.grabbedEntityId = INVALID_ENTITYID;
 		}
