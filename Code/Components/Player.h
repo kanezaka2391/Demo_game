@@ -16,6 +16,7 @@
 #include "CVRUIInteractor.h"
 #include "CVRPlayerInput.h"
 #include "CVRPlayerAnimator.h"
+#include "CVRPlayerHands.h"
 
 struct IUIElement;
 
@@ -149,52 +150,7 @@ protected:
 	bool m_wasAnyControllerConnected = false;
 	bool IsControllerMappingInitialized() const { return m_vrInput.IsControllerMappingInitialized(); }
 
-	// === VR 手柄抓取状态（行业标准：逐帧跟随，历史速度投掷）===
-	struct SVRHandGrabState
-	{
-		enum class EGrabMode { None, Relative, SnapToCenter };
-
-		EntityId  grabbedEntityId     = INVALID_ENTITYID;
-		EntityId  pointerRayEntityId  = INVALID_ENTITYID; // 实体射线的 ID
-		EGrabMode currentGrabMode     = EGrabMode::None;  // 当前抓取模式
-
-		bool      wasGripPressed      = false;
-		bool      wasTriggerPressed   = false;
-		
-		Vec3      grabLocalOffset     = ZERO;       // 抓取时物体相对控制器的偏移（控制器空间）
-		Quat      grabLocalRotOffset  = IDENTITY;   // 抓取时物体旋转相对控制器的偏移
-
-		// 最近帧位置历史，用于计算投掷速度
-		static const int HISTORY = 6;
-		Vec3  posHistory[HISTORY];
-		float timeHistory[HISTORY];
-		int   histIdx   = 0;
-		int   histCount = 0;
-
-		void ResetHistory() { histIdx = 0; histCount = 0; }
-
-		void AddHistory(const Vec3& pos, float t)
-		{
-			posHistory[histIdx]  = pos;
-			timeHistory[histIdx] = t;
-			histIdx = (histIdx + 1) % HISTORY;
-			if (histCount < HISTORY) histCount++;
-		}
-
-		// 由位置历史计算投掷速度
-		Vec3 ComputeThrowVelocity() const
-		{
-			if (histCount < 2) return ZERO;
-			int newest = (histIdx - 1 + HISTORY) % HISTORY;
-			int oldest = (histIdx - histCount + HISTORY) % HISTORY;
-			float dt = timeHistory[newest] - timeHistory[oldest];
-			if (dt < 0.001f) return ZERO;
-			return (posHistory[newest] - posHistory[oldest]) / dt;
-		}
-	};
-
-	SVRHandGrabState m_grabLeft;
-	SVRHandGrabState m_grabRight;
+	CVRPlayerHands m_vrHands;
 	CVRUIInteractor m_vrUIInteractor;
 
 	// 日志回调

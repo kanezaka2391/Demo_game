@@ -41,6 +41,7 @@ CRY_STATIC_AUTO_REGISTER_FUNCTION(&RegisterPlayerComponent);
 } // namespace
 
 void CPlayerComponent::Initialize() {
+	m_vrHands.SetContext(m_pEntity, &m_vrUIInteractor);
   // Mark the entity to be replicated over the network
   m_pEntity->GetNetEntity()->BindToNetwork();
 
@@ -759,198 +760,20 @@ void CPlayerComponent::ProcessEvent(const SEntityEvent &event) {
         }
 
         // === VR Controller Interaction（行业标准：Kinematic Follow + 历史速度投掷）===
-        auto handleControllerInteraction = [&](IEntity *pCtrl,
-                                               EHmdController ctrlId,
-                                               const HmdTrackingState& ts,
-                                               SVRHandGrabState &grabState,
-                                               bool isLeftHand,
+        auto handleControllerInteraction = [&](IEntity* pCtrl, EHmdController ctrlId,
+                                               const HmdTrackingState& ts, bool isLeftHand,
+                                               Vec3& hitPoint, bool& hasHit,
                                                bool& handHitEntity33) {
-          handHitEntity33 = false;
-          if (!pCtrl || !pController)
-            return;
-          if (!(ts.statusFlags & eHmdStatus_PositionTracked) || !(ts.statusFlags & eHmdStatus_OrientationTracked))
-            return;
-
-          Vec3 ctrlWorldPos = pCtrl->GetWorldPos();
-          Quat ctrlWorldRot = pCtrl->GetWorldRotation();
-          Vec3 ctrlForward  = ctrlWorldRot * Vec3(0.0f, 1.0f, 0.0f);
-
-          // --- Grip 和 Trigger 按键状态 ---
-          const bool gripPressed     = pController->IsButtonPressed(ctrlId, eKI_Motion_OpenVR_Grip);
-          const bool triggerPressed  = pController->IsButtonPressed(ctrlId, eKI_Motion_OpenVR_Trigger);
-
-          const bool gripJustPressed    = gripPressed && !grabState.wasGripPressed;
-          const bool triggerJustPressed = triggerPressed && !grabState.wasTriggerPressed;
-          
-          bool doRelease = false;
-          if (grabState.currentGrabMode == SVRHandGrabState::EGrabMode::Relative) {
-              doRelease = !gripPressed && grabState.wasGripPressed;
-          } else if (grabState.currentGrabMode == SVRHandGrabState::EGrabMode::SnapToCenter) {
-              // SnapToCenter is retained for compatibility but Trigger release is disabled.
-          }
-
-          grabState.wasGripPressed    = gripPressed;
-          grabState.wasTriggerPressed = triggerPressed;
-
-          // --- 射线检测 ---
-          ray_hit hit;
-          memset(&hit, 0, sizeof(hit));
-          IPhysicalEntity* pSkipEnts[3];
-          int nSkip = 0;
-          if (m_pEntity->GetPhysicalEntity())
-            pSkipEnts[nSkip++] = m_pEntity->GetPhysicalEntity();
-          if (pCtrl->GetPhysicalEntity())
-            pSkipEnts[nSkip++] = pCtrl->GetPhysicalEntity();
-          IEntity* pCurGrabbed = gEnv->pEntitySystem->GetEntity(grabState.grabbedEntityId);
-          if (pCurGrabbed && pCurGrabbed->GetPhysicalEntity())
-            pSkipEnts[nSkip++] = pCurGrabbed->GetPhysicalEntity();
-
-          const float maxRayDist = 10.0f;
-          int objTypes   = ent_rigid | ent_sleeping_rigid | ent_static | ent_living | ent_terrain;
-          unsigned rwi_f = rwi_colltype_any | rwi_stop_at_pierceable;
-          int numHits = gEnv->pPhysicalWorld->RayWorldIntersection(
-              ctrlWorldPos, ctrlForward * maxRayDist, objTypes, rwi_f, &hit, 1, pSkipEnts, nSkip);
-          bool hasHit  = (numHits > 0 && hit.dist > 0.0f);
-          Vec3 hitPoint = hasHit ? hit.pt : (ctrlWorldPos + ctrlForward * maxRayDist);
-
-          // Debug the target independently for each controller ray.
-          IEntity* pRayHitEntity = hasHit && hit.pCollider
-              ? gEnv->pEntitySystem->GetEntityFromPhysics(hit.pCollider)
-              : nullptr;
-          handHitEntity33 = m_vrUIInteractor.Update(hit.pCollider, pRayHitEntity, ctrlWorldPos, ctrlForward, maxRayDist, triggerJustPressed);
-
-          // Draw the ray through AuxGeom so visibility does not depend on loading a debug mesh.
-          gEnv->pRenderer->GetIRenderAuxGeom()->DrawLine(
-              ctrlWorldPos, isLeftHand ? ColorB(0, 180, 255, 255) : ColorB(255, 80, 80, 255),
-              hitPoint, isLeftHand ? ColorB(0, 180, 255, 255) : ColorB(255, 80, 80, 255),
-              3.0f);
-
-          // --- 绘制指针射线（终极方案：用真实实体缩放，100% 在 VR 中可见）---
-          IEntity* pRayEntity = gEnv->pEntitySystem->GetEntity(grabState.pointerRayEntityId);
-          if (!pRayEntity) {
-            SEntitySpawnParams spawnParams;
-            spawnParams.pClass = gEnv->pEntitySystem->GetClassRegistry()->FindClass("BasicEntity");
-            spawnParams.sName = isLeftHand ? "VR_Ray_Left" : "VR_Ray_Right";
-            pRayEntity = gEnv->pEntitySystem->SpawnEntity(spawnParams);
-            if (pRayEntity) {
-              pRayEntity->LoadGeometry(0, "Editor/Objects/box.cgf");
-              grabState.pointerRayEntityId = pRayEntity->GetId();
-              // 挂载到控制器上
-              pCtrl->AttachChild(pRayEntity, SChildAttachParams(IEntity::ATTACHMENT_KEEP_TRANSFORMATION));
-            }
-          }
-
-          if (pRayEntity) {
-            if (grabState.grabbedEntityId == INVALID_ENTITYID) {
-              pRayEntity->Hide(false);
-              float rayLength = hasHit ? hit.dist : maxRayDist;
-              // CryEngine box.cgf 的中心在原点，我们需要拉伸 Y 轴（长度），并把中心点前移一半长度，使射线起点在控制器
-              Matrix34 localTM = Matrix34::CreateIdentity();
-              // 恢复加粗射线：将 X 和 Z 轴的缩放改为 0.015f（1.5厘米）
-              localTM.SetScale(Vec3(0.015f, rayLength, 0.015f));
-              localTM.SetTranslation(Vec3(0.0f, rayLength * 0.5f, 0.0f));
-              pRayEntity->SetLocalTM(localTM);
-
-              // 碰撞点还可以额外用 AuxGeom 画个球，就算不可见也不影响主体射线
-              if (hasHit) {
-                gEnv->pRenderer->GetIRenderAuxGeom()->DrawSphere(hitPoint, 0.04f, ColorB(255, 255, 0, 200));
-              }
-            } else {
-              pRayEntity->Hide(true);
-            }
-          }
-
-          // =========================================================
-          // 状态机：未持物 / 持物中
-          // =========================================================
-          if (grabState.grabbedEntityId == INVALID_ENTITYID) {
-            // ---------- 未持物：检测抓取 ----------
-            if (gripJustPressed && hasHit && hit.pCollider) {
-              IEntity* pTarget = gEnv->pEntitySystem->GetEntityFromPhysics(hit.pCollider);
-              if (pTarget && pTarget != m_pEntity) {
-                Vec3 objPos = pTarget->GetWorldPos();
-                Quat objRot = pTarget->GetWorldRotation();
-                Quat invCtrl = ctrlWorldRot.GetInverted();
-
-                // Grip -> 保持相对位置 (Relative)
-                grabState.currentGrabMode    = SVRHandGrabState::EGrabMode::Relative;
-                grabState.grabLocalOffset    = invCtrl * (objPos - ctrlWorldPos);
-                grabState.grabLocalRotOffset = invCtrl * objRot;
-
-                grabState.grabbedEntityId = pTarget->GetId();
-                grabState.ResetHistory();
-                grabState.AddHistory(ctrlWorldPos, gEnv->pTimer->GetCurrTime());
-
-                // 把物理体切换为 "sleeping"（1）= 不再自由模拟，但保留碰撞体积
-                IPhysicalEntity* pPhys = pTarget->GetPhysicalEntity();
-                if (pPhys) {
-                  pe_params_pos p;
-                  p.iSimClass = 1; // sleeping rigid
-                  pPhys->SetParams(&p);
-                }
-
-                CryLogAlways("[Grab] %s grabbed '%s'", isLeftHand ? "Left" : "Right", pTarget->GetName());
-              }
-            }
-          } else {
-            // ---------- 持物中：每帧跟随控制器 ----------
-            IEntity* pGrabbed = gEnv->pEntitySystem->GetEntity(grabState.grabbedEntityId);
-            if (!pGrabbed) {
-              grabState.grabbedEntityId = INVALID_ENTITYID;
-              return;
-            }
-
-            // 计算期望位置（世界空间）
-            Vec3 desiredPos = ctrlWorldPos + ctrlWorldRot * grabState.grabLocalOffset;
-            Quat desiredRot = ctrlWorldRot * grabState.grabLocalRotOffset;
-
-            // 用 pe_params_pos 直接移动物理体到期望位置（不走物理模拟）
-            IPhysicalEntity* pPhys = pGrabbed->GetPhysicalEntity();
-            if (pPhys) {
-              pe_params_pos p;
-              p.pos       = desiredPos;
-              p.q         = desiredRot;
-              p.iSimClass = 1; // 保持 sleeping
-              pPhys->SetParams(&p);
-            }
-            // 同步渲染实体位置
-            pGrabbed->SetWorldTM(Matrix34::Create(Vec3(1.f), desiredRot, desiredPos));
-
-            // 记录控制器位置历史，用于投掷速度
-            grabState.AddHistory(ctrlWorldPos, gEnv->pTimer->GetCurrTime());
-
-            // ---------- 松手：投掷 ----------
-            if (doRelease) {
-              // 从位置历史计算速度（比单帧 OpenVR 数据更稳定）
-              Vec3 throwVel = grabState.ComputeThrowVelocity() * 3.0f;
-
-              if (pPhys) {
-                // 唤醒物理体（切换为 active rigid = 2）
-                pe_params_pos wakeUp;
-                wakeUp.iSimClass = 2;
-                pPhys->SetParams(&wakeUp);
-
-                // 施加线速度 + 角速度
-                pe_action_set_velocity setVel;
-                setVel.v = throwVel;
-                setVel.w = m_pEntity->GetRotation() * ts.pose.angularVelocity;
-                pPhys->Action(&setVel);
-
-                CryLogAlways("[Throw] %s threw '%s' vel=(%.2f,%.2f,%.2f)",
-                             isLeftHand ? "Left" : "Right", pGrabbed->GetName(),
-                             throwVel.x, throwVel.y, throwVel.z);
-              }
-              grabState.grabbedEntityId = INVALID_ENTITYID;
-            }
-          }
+          handHitEntity33 = m_vrHands.UpdateGrabAndRay(pCtrl, ctrlId, ts, pController, isLeftHand, hitPoint, hasHit);
         };
-
         bool leftHit = false;
         bool rightHit = false;
-        handleControllerInteraction(pLeftCtrl, m_vrInput.GetLeftHandController(), leftTS, m_grabLeft,
-                                    true, leftHit);
-        handleControllerInteraction(pRightCtrl, m_vrInput.GetRightHandController(), rightTS, m_grabRight,
-                                    false, rightHit);
+        bool leftHasHit = false;
+        bool rightHasHit = false;
+        Vec3 leftPoint = ZERO;
+        Vec3 rightPoint = ZERO;
+        handleControllerInteraction(pLeftCtrl, m_vrInput.GetLeftHandController(), leftTS, true, leftPoint, leftHasHit, leftHit);
+        handleControllerInteraction(pRightCtrl, m_vrInput.GetRightHandController(), rightTS, false, rightPoint, rightHasHit, rightHit);
 
         m_vrUIInteractor.UpdateVisibility(leftHit, rightHit);
 
