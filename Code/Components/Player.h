@@ -15,6 +15,7 @@
 
 #include "CVRUIInteractor.h"
 #include "CVRPlayerInput.h"
+#include "CVRPlayerAnimator.h"
 
 struct IUIElement;
 
@@ -142,6 +143,7 @@ protected:
 
 	// OpenVR 控制器角色映射
 	CVRPlayerInput m_vrInput;
+	CVRPlayerAnimator m_vrAnimator;
 
 	// 控制器断连恢复
 	bool m_wasAnyControllerConnected = false;
