@@ -239,43 +239,20 @@ void CPlayerComponent::InitializeLocalPlayer()
     return;
   }
 
+  m_vrInput.Initialize(m_pInputComponent,
+                       [this](int inputFlag, int activationMode) {
+                         HandleInputFlagChange(static_cast<EInputFlag>(inputFlag),
+                                               static_cast<EActionActivationMode>(activationMode));
+                       },
+                       static_cast<int>(EInputFlag::MoveLeft),
+                       static_cast<int>(EInputFlag::MoveRight),
+                       static_cast<int>(EInputFlag::MoveForward),
+                       static_cast<int>(EInputFlag::MoveBack));
+
   // === 输出骨骼关节信息 ===
   DumpEntitySkeletonJoints("LeftController-1");
   DumpEntitySkeletonJoints("RightController-1");
   DumpEntitySkeletonJoints("Body_Player");
-
-  // 注册键盘移动动作（备用）
-  m_pInputComponent->RegisterAction(
-      "player", "moveleft", [this](int activationMode, float value) {
-        HandleInputFlagChange(EInputFlag::MoveLeft,
-                              (EActionActivationMode)activationMode);
-      });
-  m_pInputComponent->BindAction("player", "moveleft", eAID_KeyboardMouse,
-                                EKeyId::eKI_A);
-
-  m_pInputComponent->RegisterAction(
-      "player", "moveright", [this](int activationMode, float value) {
-        HandleInputFlagChange(EInputFlag::MoveRight,
-                              (EActionActivationMode)activationMode);
-      });
-  m_pInputComponent->BindAction("player", "moveright", eAID_KeyboardMouse,
-                                EKeyId::eKI_D);
-
-  m_pInputComponent->RegisterAction(
-      "player", "moveforward", [this](int activationMode, float value) {
-        HandleInputFlagChange(EInputFlag::MoveForward,
-                              (EActionActivationMode)activationMode);
-      });
-  m_pInputComponent->BindAction("player", "moveforward", eAID_KeyboardMouse,
-                                EKeyId::eKI_W);
-
-  m_pInputComponent->RegisterAction(
-      "player", "moveback", [this](int activationMode, float value) {
-        HandleInputFlagChange(EInputFlag::MoveBack,
-                              (EActionActivationMode)activationMode);
-      });
-  m_pInputComponent->BindAction("player", "moveback", eAID_KeyboardMouse,
-                                EKeyId::eKI_S);
 
   // 打开控制台 (F1)
   m_pInputComponent->RegisterAction(
@@ -399,7 +376,7 @@ void CPlayerComponent::InitializeLocalPlayer()
   // 鼠标旋转（VR模式下忽略）
   m_pInputComponent->RegisterAction("player", "mouse_rotateyaw",
                                     [this](int activationMode, float value) {
-                                      if (!IsHMDActive()) {
+                                      if (!m_vrInput.IsHMDActive()) {
                                         m_mouseDeltaRotation.x -= value;
                                       }
                                     });
@@ -408,7 +385,7 @@ void CPlayerComponent::InitializeLocalPlayer()
 
   m_pInputComponent->RegisterAction("player", "mouse_rotatepitch",
                                     [this](int activationMode, float value) {
-                                      if (!IsHMDActive()) {
+                                      if (!m_vrInput.IsHMDActive()) {
                                         m_mouseDeltaRotation.y -= value;
                                       }
                                     });
@@ -452,192 +429,6 @@ void CPlayerComponent::InitializeLocalPlayer()
   CryLogAlways("Player scene bindings initialized after level entities loaded.");
 }
 
-void CPlayerComponent::UpdateOpenVRControllerMapping() {
-  IHmdManager *pHmdManager = gEnv->pSystem->GetHmdManager();
-  if (!pHmdManager)
-    return;
-
-  IHmdDevice *pHmdDevice = pHmdManager->GetHmdDevice();
-  if (!pHmdDevice || pHmdDevice->GetClass() != eHmdClass_OpenVR)
-    return;
-
-  const IHmdController *pController = pHmdDevice->GetController();
-  if (!pController)
-    return;
-
-  EHmdController controllersToCheck[] = {eHmdController_OpenVR_1,
-                                         eHmdController_OpenVR_2};
-
-  bool leftAssigned = false;
-  bool rightAssigned = false;
-  EHmdController newLeft = m_leftHandController;
-  EHmdController newRight = m_rightHandController;
-
-  // 第一步：获取 SteamVR 明确的角色分配
-  for (EHmdController id : controllersToCheck) {
-    if (pController->IsConnected(id)) {
-      EHmdControllerRole role = pController->GetControllerRole(id);
-
-      if (role == eHmdControllerRole_LeftHand) {
-        newLeft = id;
-        leftAssigned = true;
-      } else if (role == eHmdControllerRole_RightHand) {
-        newRight = id;
-        rightAssigned = true;
-      }
-    }
-  }
-
-  // 第二步：推理兜底策略 (Process of Elimination)
-  if (rightAssigned && !leftAssigned) {
-    EHmdController otherId = (newRight == eHmdController_OpenVR_1)
-                                 ? eHmdController_OpenVR_2
-                                 : eHmdController_OpenVR_1;
-    if (pController->IsConnected(otherId)) {
-      newLeft = otherId;
-      leftAssigned = true;
-    }
-  } else if (leftAssigned && !rightAssigned) {
-    EHmdController otherId = (newLeft == eHmdController_OpenVR_1)
-                                 ? eHmdController_OpenVR_2
-                                 : eHmdController_OpenVR_1;
-    if (pController->IsConnected(otherId)) {
-      newRight = otherId;
-      rightAssigned = true;
-    }
-  }
-
-  // 第三步：盲猜兜底 (Blind Guess)
-  if (!leftAssigned && !rightAssigned) {
-    bool b1 = pController->IsConnected(eHmdController_OpenVR_1);
-    bool b2 = pController->IsConnected(eHmdController_OpenVR_2);
-    if (b1 || b2) {
-      if (!m_controllerMappingInitialized) {
-        // 空间启发式判断 (Spatial Heuristic)
-        // 取当前活跃手柄的位置，在头显本地坐标系中，如果 X > 0
-        // 说明在头显右侧，反之在左侧
-        EHmdController activeId =
-            b1 ? eHmdController_OpenVR_1 : eHmdController_OpenVR_2;
-        HmdTrackingState ts = pController->GetLocalTrackingState(activeId);
-
-        if ((ts.statusFlags & eHmdStatus_PositionTracked) &&
-            ts.pose.position.x > 0.0f) {
-          // 在右侧，肯定是右手
-          newRight = activeId;
-          newLeft = (activeId == eHmdController_OpenVR_1)
-                        ? eHmdController_OpenVR_2
-                        : eHmdController_OpenVR_1;
-        } else {
-          // 在左侧，或者是默认情况
-          newLeft = activeId;
-          newRight = (activeId == eHmdController_OpenVR_1)
-                         ? eHmdController_OpenVR_2
-                         : eHmdController_OpenVR_1;
-        }
-      }
-      leftAssigned = true;
-      rightAssigned = true;
-    }
-  }
-
-  // 第四步：冲突解决与映射提交
-  if (leftAssigned || rightAssigned) {
-    // 确保绝对不冲突
-    if (newLeft == newRight) {
-      newLeft = (newRight == eHmdController_OpenVR_1) ? eHmdController_OpenVR_2
-                                                      : eHmdController_OpenVR_1;
-    }
-    m_leftHandController = newLeft;
-    m_rightHandController = newRight;
-    m_controllerMappingInitialized = true;
-  } else {
-    // 彻底没有手柄连接
-    m_controllerMappingInitialized = false;
-  }
-}
-
-bool CPlayerComponent::IsHMDActive() const {
-  // 检查是否有活动的HMD设备
-  IHmdManager *pHmdManager = gEnv->pSystem->GetHmdManager();
-  if (!pHmdManager)
-    return false;
-
-  IHmdDevice *pHmdDevice = pHmdManager->GetHmdDevice();
-  return pHmdDevice != nullptr;
-}
-
-Vec2 CPlayerComponent::GetLeftControllerStickInput() const {
-  // 获取HMD管理器
-  IHmdManager *pHmdManager = gEnv->pSystem->GetHmdManager();
-  if (!pHmdManager)
-    return ZERO;
-
-  // 获取HMD设备
-  IHmdDevice *pHmdDevice = pHmdManager->GetHmdDevice();
-  if (!pHmdDevice)
-    return ZERO;
-
-  // 获取控制器接口
-  const IHmdController *pController = pHmdDevice->GetController();
-  if (!pController)
-    return ZERO;
-
-  Vec2 stickInput = ZERO;
-
-  if (pHmdDevice->GetClass() == eHmdClass_Oculus) {
-    // Oculus Touch 左手柄
-    if (pController->IsConnected(eHmdController_OculusLeftHand)) {
-      stickInput = pController->GetThumbStickValue(
-          eHmdController_OculusLeftHand, eKI_Motion_OculusTouch_StickL_X);
-    }
-  } else if (pHmdDevice->GetClass() == eHmdClass_OpenVR) {
-    // OpenVR 左手柄 - 信任映射层
-    if (m_controllerMappingInitialized &&
-        pController->IsConnected(m_leftHandController)) {
-      stickInput = pController->GetThumbStickValue(
-          m_leftHandController, eKI_Motion_OpenVR_TouchPad_X);
-    }
-  }
-
-  return stickInput;
-}
-
-Vec2 CPlayerComponent::GetRightControllerStickInput() const {
-  // 获取HMD管理器
-  IHmdManager *pHmdManager = gEnv->pSystem->GetHmdManager();
-  if (!pHmdManager)
-    return ZERO;
-
-  // 获取HMD设备
-  IHmdDevice *pHmdDevice = pHmdManager->GetHmdDevice();
-  if (!pHmdDevice)
-    return ZERO;
-
-  // 获取控制器接口
-  const IHmdController *pController = pHmdDevice->GetController();
-  if (!pController)
-    return ZERO;
-
-  Vec2 stickInput = ZERO;
-
-  if (pHmdDevice->GetClass() == eHmdClass_Oculus) {
-    // Oculus Touch 右手柄
-    if (pController->IsConnected(eHmdController_OculusRightHand)) {
-      stickInput = pController->GetThumbStickValue(
-          eHmdController_OculusRightHand, eKI_Motion_OculusTouch_StickR_X);
-    }
-  } else if (pHmdDevice->GetClass() == eHmdClass_OpenVR) {
-    // OpenVR 右手柄 - 信任映射层
-    if (m_controllerMappingInitialized &&
-        pController->IsConnected(m_rightHandController)) {
-      stickInput = pController->GetThumbStickValue(
-          m_rightHandController, eKI_Motion_OpenVR_TouchPad_X);
-    }
-  }
-
-  return stickInput;
-}
-
 Cry::Entity::EventFlags CPlayerComponent::GetEventMask() const {
   return Cry::Entity::EEvent::BecomeLocalPlayer | Cry::Entity::EEvent::Update |
          Cry::Entity::EEvent::Reset;
@@ -663,7 +454,7 @@ void CPlayerComponent::ProcessEvent(const SEntityEvent &event) {
 
     // 动态检测控制器映射（基于 OpenVR 控制器角色 API）
     // 每帧检测，允许在断开/重连或角色改变时实时更新
-    UpdateOpenVRControllerMapping();
+    m_vrInput.UpdateOpenVRControllerMapping();
 
     const float frameTime = event.fParam[0];
 
@@ -675,11 +466,11 @@ void CPlayerComponent::ProcessEvent(const SEntityEvent &event) {
     // Read controller input (prefer HMD controller)
     Vec2 controllerInput = ZERO;
     Vec2 rightStickInput = ZERO;
-    const bool hmdActive = IsHMDActive();
+    const bool hmdActive = m_vrInput.IsHMDActive();
     if (hmdActive) {
       // 标准VR控制方案：左手移动，右手转向
-      controllerInput = GetLeftControllerStickInput();  // 左手控制移动
-      rightStickInput = GetRightControllerStickInput(); // 右手控制转向
+      controllerInput = m_vrInput.GetLeftControllerStickInput();  // 左手控制移动
+      rightStickInput = m_vrInput.GetRightControllerStickInput(); // 右手控制转向
 
       // 跳跃使用右控制器 A 键（仅此触发）
       IHmdManager *pHmdManager = gEnv->pSystem->GetHmdManager();
@@ -689,10 +480,10 @@ void CPlayerComponent::ProcessEvent(const SEntityEvent &event) {
           pHmdDevice ? pHmdDevice->GetController() : nullptr;
       static bool wasJumpPressed = false;
       bool isJumpPressed = false;
-      if (pController && m_controllerMappingInitialized) {
-        if (pController->IsConnected(m_rightHandController)) {
+      if (pController && m_vrInput.IsControllerMappingInitialized()) {
+        if (pController->IsConnected(m_vrInput.GetRightHandController())) {
           // 仅检测 A 按键
-          isJumpPressed = pController->IsButtonPressed(m_rightHandController,
+          isJumpPressed = pController->IsButtonPressed(m_vrInput.GetRightHandController(),
                                                        eKI_Motion_OpenVR_A);
         }
       }
@@ -924,14 +715,14 @@ void CPlayerComponent::ProcessEvent(const SEntityEvent &event) {
         }
 
         // 信任推理分配好的映射读取追踪数据
-        bool bLeftValid = m_controllerMappingInitialized &&
-                          pController->IsConnected(m_leftHandController);
-        bool bRightValid = m_controllerMappingInitialized &&
-                           pController->IsConnected(m_rightHandController);
+        bool bLeftValid = m_vrInput.IsControllerMappingInitialized() &&
+                          pController->IsConnected(m_vrInput.GetLeftHandController());
+        bool bRightValid = m_vrInput.IsControllerMappingInitialized() &&
+                           pController->IsConnected(m_vrInput.GetRightHandController());
 
         HmdTrackingState leftTS =
             bLeftValid
-                ? pController->GetLocalTrackingState(m_leftHandController)
+                ? pController->GetLocalTrackingState(m_vrInput.GetLeftHandController())
                 : HmdTrackingState();
         if (!bLeftValid || !(leftTS.statusFlags & eHmdStatus_PositionTracked)) {
           leftTS.statusFlags = 0;                           // 强制标记为未追踪
@@ -940,7 +731,7 @@ void CPlayerComponent::ProcessEvent(const SEntityEvent &event) {
 
         HmdTrackingState rightTS =
             bRightValid
-                ? pController->GetLocalTrackingState(m_rightHandController)
+                ? pController->GetLocalTrackingState(m_vrInput.GetRightHandController())
                 : HmdTrackingState();
         if (!bRightValid ||
             !(rightTS.statusFlags & eHmdStatus_PositionTracked)) {
@@ -1156,9 +947,9 @@ void CPlayerComponent::ProcessEvent(const SEntityEvent &event) {
 
         bool leftHit = false;
         bool rightHit = false;
-        handleControllerInteraction(pLeftCtrl, m_leftHandController, leftTS, m_grabLeft,
+        handleControllerInteraction(pLeftCtrl, m_vrInput.GetLeftHandController(), leftTS, m_grabLeft,
                                     true, leftHit);
-        handleControllerInteraction(pRightCtrl, m_rightHandController, rightTS, m_grabRight,
+        handleControllerInteraction(pRightCtrl, m_vrInput.GetRightHandController(), rightTS, m_grabRight,
                                     false, rightHit);
 
         m_vrUIInteractor.UpdateVisibility(leftHit, rightHit);
@@ -1345,11 +1136,11 @@ void CPlayerComponent::ProcessEvent(const SEntityEvent &event) {
         };
         // 动态使用已映射且验证的控制器读取输入来驱动手指动画
         if (bLeftValid) {
-          setupControllerAnimation(pLeftCtrl, m_leftHandController,
+          setupControllerAnimation(pLeftCtrl, m_vrInput.GetLeftHandController(),
                                    s_smoothGripL, true); // 左手实体用动态映射
         }
         if (bRightValid) {
-          setupControllerAnimation(pRightCtrl, m_rightHandController,
+          setupControllerAnimation(pRightCtrl, m_vrInput.GetRightHandController(),
                                    s_smoothGripR, false); // 右手实体用动态映射
         }
         // === Body_Player 实体位置和旋转跟随 HMD ===
@@ -1474,7 +1265,7 @@ void CPlayerComponent::ProcessEvent(const SEntityEvent &event) {
 
           // 根据动态映射判断是否为左手
           bool isLeft =
-              m_controllerMappingInitialized && (cid == m_leftHandController);
+              m_vrInput.IsControllerMappingInitialized() && (cid == m_vrInput.GetLeftHandController());
           bool &prev_tp_press = isLeft ? prev_tp_press_L : prev_tp_press_R;
           bool &prev_tp_touch = isLeft ? prev_tp_touch_L : prev_tp_touch_R;
           bool &prev_grip_press =
@@ -1586,12 +1377,12 @@ void CPlayerComponent::ProcessEvent(const SEntityEvent &event) {
           prev_pad_y = pad.y;
         };
         // 使用动态映射输出日志
-        if (m_controllerMappingInitialized) {
-          if (pCtrl->IsConnected(m_leftHandController)) {
-            dumpCtrl(m_leftHandController, "L");
+        if (m_vrInput.IsControllerMappingInitialized()) {
+          if (pCtrl->IsConnected(m_vrInput.GetLeftHandController())) {
+            dumpCtrl(m_vrInput.GetLeftHandController(), "L");
           }
-          if (pCtrl->IsConnected(m_rightHandController)) {
-            dumpCtrl(m_rightHandController, "R");
+          if (pCtrl->IsConnected(m_vrInput.GetRightHandController())) {
+            dumpCtrl(m_vrInput.GetRightHandController(), "R");
           }
         }
       }

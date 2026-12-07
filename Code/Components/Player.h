@@ -14,6 +14,7 @@
 #include <CrySystem/ILog.h>
 
 #include "CVRUIInteractor.h"
+#include "CVRPlayerInput.h"
 
 struct IUIElement;
 
@@ -86,14 +87,14 @@ protected:
 	void InitializeLocalPlayer();
 
 	// HMD控制器移动功能
-	Vec2 GetLeftControllerStickInput() const;
-	Vec2 GetRightControllerStickInput() const;
-	bool IsHMDActive() const;
+	Vec2 GetLeftControllerStickInput() const { return m_vrInput.GetLeftControllerStickInput(); }
+	Vec2 GetRightControllerStickInput() const { return m_vrInput.GetRightControllerStickInput(); }
+	bool IsHMDActive() const { return m_vrInput.IsHMDActive(); }
 
 	// OpenVR 控制器角色映射
-	void UpdateOpenVRControllerMapping();
-	EHmdController GetLeftHandController() const { return m_leftHandController; }
-	EHmdController GetRightHandController() const { return m_rightHandController; }
+	void UpdateOpenVRControllerMapping() { m_vrInput.UpdateOpenVRControllerMapping(); }
+	EHmdController GetLeftHandController() const { return m_vrInput.GetLeftHandController(); }
+	EHmdController GetRightHandController() const { return m_vrInput.GetRightHandController(); }
 
 	// 输出实体骨骼关节信息（调试用）
 	void DumpEntitySkeletonJoints(const char* entityName);
@@ -140,12 +141,11 @@ protected:
 	float m_prevYaw = 0.0f;
 
 	// OpenVR 控制器角色映射
-	EHmdController m_leftHandController = eHmdController_OpenVR_1;
-	EHmdController m_rightHandController = eHmdController_OpenVR_2;
-	bool m_controllerMappingInitialized = false;
+	CVRPlayerInput m_vrInput;
 
 	// 控制器断连恢复
 	bool m_wasAnyControllerConnected = false;
+	bool IsControllerMappingInitialized() const { return m_vrInput.IsControllerMappingInitialized(); }
 
 	// === VR 手柄抓取状态（行业标准：逐帧跟随，历史速度投掷）===
 	struct SVRHandGrabState
