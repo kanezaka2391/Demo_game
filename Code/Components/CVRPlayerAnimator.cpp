@@ -80,15 +80,15 @@ void CVRPlayerAnimator::UpdateHandAnimation(IEntity* pEnt, EHmdController ctrlId
   const float stickAngleY = 20.0f;
 
   const float btnA_Press_X = 0.0f;
-  const float btnA_Press_Y = 0.0f;
-  const float btnA_Press_Z = 0.0f;
+  const float btnA_Press_Y = -0.0001f;
+  const float btnA_Press_Z = +0.0002f;
   const float btnA_Touch_X = 0.0f;
   const float btnA_Touch_Y = 0.0f;
   const float btnA_Touch_Z = 0.0f;
 
   const float btnB_Press_X = 0.0f;
-  const float btnB_Press_Y = 0.0f;
-  const float btnB_Press_Z = 0.0f;
+  const float btnB_Press_Y = -0.0001f;
+  const float btnB_Press_Z = +0.0002f;
   const float btnB_Touch_X = 0.0f;
   const float btnB_Touch_Y = 0.0f;
   const float btnB_Touch_Z = 0.0f;
