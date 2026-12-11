@@ -100,7 +100,7 @@ bool CVRUIInteractor::Update(IPhysicalEntity* pCollider, IEntity* pHitEntity, co
 				SFlashVarValue(flashV),
 				SFlashVarValue(triggerJustPressed)
 			};
-			m_pCachedFlashPlayer->Invoke("_root.SetRayCursorPos", args, 3);
+			m_pCachedFlashPlayer->Invoke("root.SetRayCursorPos", args, 3);
 			m_bRayCursorVisible = true;
 			return true;
 		}
@@ -113,8 +113,8 @@ void CVRUIInteractor::UpdateVisibility(bool leftHit, bool rightHit)
 {
 	if (!leftHit && !rightHit && m_bRayCursorVisible && m_pCachedFlashPlayer)
 	{
-		SFlashVarValue hideArgs[2] = { SFlashVarValue(-1.0f), SFlashVarValue(-1.0f) };
-		m_pCachedFlashPlayer->Invoke("_root.SetRayCursorPos", hideArgs, 2);
+		SFlashVarValue hideArgs[3] = { SFlashVarValue(-1.0f), SFlashVarValue(-1.0f), SFlashVarValue(false) };
+		m_pCachedFlashPlayer->Invoke("root.SetRayCursorPos", hideArgs, 3);
 		m_bRayCursorVisible = false;
 	}
 }

@@ -1,22 +1,71 @@
-<AssetMetadata version="0" type="Level" guid="a04ffdf1-e1f8-afa0-cc5a-53f31fbf3bd6" source="" timestamp="1796489369">
+<AssetMetadata version="0" type="Level" guid="a04ffdf1-e1f8-afa0-cc5a-53f31fbf3bd6" source="" timestamp="1797011756">
  <Files>
   <File path="main/main.level"/>
  </Files>
  <Dependencies>
   <Path usageCount="1">%ENGINE%/EngineAssets/Shading/default.env</Path>
-  <Path>%engine%/config/defaultscripts/compressionpolicy.xml</Path>
+  <Path>%editor%/objects/mtlplane.cgf</Path>
+  <Path>%editor%/objects/mtlsphere.cgf</Path>
   <Path>%engine%/engineassets/icons/averagememoryusage.dds</Path>
   <Path>%engine%/engineassets/icons/highmemoryusage.dds</Path>
   <Path>%engine%/engineassets/icons/livepreview.dds</Path>
+  <Path>%engine%/engineassets/icons/lowmemoryusage.dds</Path>
+  <Path>%engine%/engineassets/materials/fog/fogvolumebox.mtl</Path>
+  <Path>%engine%/engineassets/materials/fog/fogvolumeellipsoid.mtl</Path>
+  <Path>%engine%/engineassets/materials/fog/oceaninto.mtl</Path>
+  <Path>%engine%/engineassets/materials/fog/oceanintolowspec.mtl</Path>
+  <Path>%engine%/engineassets/materials/fog/oceanoutof.mtl</Path>
+  <Path>%engine%/engineassets/materials/fog/oceanoutoflowspec.mtl</Path>
+  <Path>%engine%/engineassets/materials/lens_optics.mtl</Path>
+  <Path>%engine%/engineassets/materials/material_terrain_default.mtl</Path>
+  <Path>%engine%/engineassets/materials/water/ocean_default.mtl</Path>
+  <Path>%engine%/engineassets/materials/water/wateroceanbottom.mtl</Path>
   <Path>%engine%/engineassets/objects/primitive_cube.cgf</Path>
   <Path>%engine%/engineassets/texturemsg/defaultnouvs.dds</Path>
+  <Path>%engine%/engineassets/texturemsg/replaceme.dds</Path>
   <Path>%engine%/engineassets/textures/grey.dds</Path>
+  <Path>%engine%/engineassets/textures/skys/night/half_moon.dds</Path>
+  <Path>editor/resourcecache/objects/debug/transformchk.fbm/transformchk.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/male_brow_base_transparency_albedo.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/male_brow_base_transparency_spec.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/male_brow_transparency_albedo.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/male_brow_transparency_spec.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/std_eye_r_albedo.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/std_eyelash_albedo.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/std_lower_teeth_albedo.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/std_lower_teeth_ddna.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/std_lower_teeth_spec.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/std_nails_albedo.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/std_nails_ddna.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/std_skin_arm_albedo.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/std_skin_arm_ddna.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/std_skin_arm_spec.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/std_skin_body_albedo.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/std_skin_body_ddna.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/std_skin_body_spec.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/std_skin_head_albedo.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/std_skin_head_ddna.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/std_skin_head_spec.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/std_skin_leg_albedo.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/std_skin_leg_ddna.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/std_skin_leg_spec.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/std_tongue_albedo.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/std_tongue_ddna.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/std_tongue_spec.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/std_upper_teeth_albedo.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/std_upper_teeth_ddna.dds</Path>
+  <Path>editor/resourcecache/objects/human/character.fbm/std_upper_teeth_spec.dds</Path>
+  <Path>editor/resourcecache/objects/quest2/leftcontroller.fbm/color1k.dds</Path>
+  <Path>editor/resourcecache/objects/quest2/rightcontroller.fbm/color1k.dds</Path>
+  <Path>engineassets/textures/grey.dds</Path>
   <Path usageCount="1">libs/environmentpresets/example.env</Path>
   <Path usageCount="1">libs/environmentpresets/main.env</Path>
   <Path usageCount="1">libs/environmentpresets/new.env</Path>
   <Path usageCount="1">libs/environmentpresets/rendertest.env</Path>
   <Path usageCount="1">libs/environmentpresets/smalltown.env</Path>
   <Path usageCount="1">libs/environmentpresets/vr_demo.env</Path>
+  <Path>libs/flownodes/substitutions.xml</Path>
+  <Path>objects/architecture/paths/wooden_pathway/wooden_pathway.mtl</Path>
   <Path>objects/architecture/paths/wooden_pathway/woodpath_1m_curve.cgf</Path>
   <Path>objects/architecture/paths/wooden_pathway/woodpath_2m.cgf</Path>
   <Path>objects/architecture/paths/wooden_pathway/woodpath_2m_end_broken.cgf</Path>
@@ -28,6 +77,8 @@
   <Path>objects/architecture/paths/wooden_pathway/woodpath_rock_stair_lod2.cgf</Path>
   <Path>objects/debug/transformchk.cgf</Path>
   <Path>objects/debug/transformchk.fbm/transformchk.dds</Path>
+  <Path>objects/debug/transformchk.mtl</Path>
+  <Path>objects/default/editorprimitive.mtl</Path>
   <Path>objects/default/primitive_cube.cgf</Path>
   <Path>objects/human/character.cdf</Path>
   <Path>objects/human/character.cgf</Path>
@@ -61,15 +112,29 @@
   <Path>objects/human/character.fbm/std_upper_teeth_ddna.dds</Path>
   <Path>objects/human/character.fbm/std_upper_teeth_spec.dds</Path>
   <Path>objects/human/character_skeleton.chr</Path>
+  <Path>objects/natural/rocks/forest_rocks/textures/rock_ddna.dds</Path>
+  <Path>objects/natural/rocks/forest_rocks/textures/rock_diff.dds</Path>
+  <Path>objects/quest2/controller.mtl</Path>
   <Path>objects/quest2/leftcontroller.cdf</Path>
   <Path>objects/quest2/leftcontroller.chr</Path>
   <Path>objects/quest2/leftcontroller.fbm/color1k.dds</Path>
+  <Path>objects/quest2/leftcontroller.mtl</Path>
   <Path>objects/quest2/leftcontroller_leftlowpoly.skin</Path>
+  <Path>objects/quest2/leftcontroller_take_001.caf</Path>
   <Path>objects/quest2/rightcontroller.cdf</Path>
   <Path>objects/quest2/rightcontroller.chr</Path>
   <Path>objects/quest2/rightcontroller.fbm/color1k.dds</Path>
+  <Path>objects/quest2/rightcontroller.mtl</Path>
   <Path>objects/quest2/rightcontroller_rightlowpoly.skin</Path>
+  <Path>objects/quest2/rightcontroller_take_001.caf</Path>
+  <Path>objects/test/character_notextures.mtl</Path>
+  <Path>objects/test/crosshair.mtl</Path>
   <Path>objects/test/crosshair.mtl</Path>
   <Path>scripts/ai/factions.xml</Path>
+  <Path>textures/detail_bumpmaps/rock/rock_1_detail.dds</Path>
+  <Path>textures/detail_bumpmaps/wood/wood_fine_b90_detail.dds</Path>
+  <Path>textures/generic/vegetation/pebbles_leaves_diff.dds</Path>
+  <Path>textures/generic/wood/wood_sheets_ddna.dds</Path>
+  <Path>textures/generic/wood/wood_sheets_diff.dds</Path>
  </Dependencies>
 </AssetMetadata>

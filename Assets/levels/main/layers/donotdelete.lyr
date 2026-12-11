@@ -1,6 +1,38 @@
 <ObjectLayer>
- <Layer Name="DoNotDelete" FullName="DoNotDelete" GUID="76ac1621-e46f-5b0f-faf8-8d3307cdac48" Hidden="0" Frozen="0" Expanded="0" Type="0" Exportable="1" ExportLayerPak="1" DefaultLoaded="1" HavePhysics="1" IsDefaultColor="1" Color="4671303" Timestamp="1796345472">
+ <Layer Name="DoNotDelete" FullName="DoNotDelete" GUID="76ac1621-e46f-5b0f-faf8-8d3307cdac48" Hidden="0" Frozen="0" Expanded="0" Type="0" Exportable="1" ExportLayerPak="1" DefaultLoaded="1" HavePhysics="1" IsDefaultColor="1" Color="4671303" Timestamp="1797011753">
   <LayerObjects>
+   <Object Type="EntityWithComponent" Layer="DoNotDelete" LayerGUID="76ac1621-e46f-5b0f-faf8-8d3307cdac48" Id="aca3b57a-b909-d6c4-7e00-cfe6fc928e01" Name="PointLight" Pos="526.83539,534.88135,32.214573" Rotate="1,0,0,3.7584096e-13" Scale="1,1,1" ColorRGB="65535" UseCustomLevelLayerColor="0" Flags="2" MinSpec="0" MatLayersMask="0" OutdoorOnly="0" CastShadow="1" CastShadowMinspec="1" DynamicDistanceShadows="0" GIMode="0" LodRatio="100" ViewDistRatio="100" HiddenInGame="0" RecvWind="0" RenderNearest="0" NoStaticDecals="0" EntityClass="Entity" HasEntity="1">
+    <Properties />
+    <Components>
+     <Component CryXmlVersion="2" TypeGUID="0a86908d-642f-4590-acef-484e8e39f31b" TypeName="Cry::DefaultComponents::CPointLightComponent" GUID="9c0dccef-fbc9-5e44-57cc-267d35b04664" Name="" UserAdded="true">
+      <Transform>
+       <translation>
+        <position>
+         <element element="0"/>
+         <element element="0"/>
+         <element element="0"/>
+        </position>
+       </translation>
+       <rotation x="0" y="-0" z="0"/>
+       <scale>
+        <element element="1"/>
+        <element element="1"/>
+        <element element="1"/>
+       </scale>
+      </Transform>
+      <properties Active="true" Radius="10" ViewDistance="50">
+       <Optics Enable="true" LensFlare="" AttachtToSun="false" FlareFOV="360"/>
+       <Color DiffMult="1" SpecMult="1">
+        <Color r="1" g="1" b="1" a="1"/>
+       </Color>
+       <Shadows ShadowSpec="None" ShadowBias="1" ShadowSlopeBias="1" ShadownResolution="1" ShadowUpdateMin="4" ShadowMinRes="0" ShadowUpdateRatio="1"/>
+       <Options AttenuationBulbSize="0.1" IgnoreVisAreas="false" AffectVolumetricFog="true" VolumetricFogOnly="false" OnlyAffectThisArea="true" LinkToSkyColor="false" Ambient="false" FogRadialLobe="0" GIMode="None"/>
+       <Animations Style="0" Speed="1"/>
+       <Shape Shape="Point" TwoSided="false" TexturePath="" Width="1" Height="1"/>
+      </properties>
+     </Component>
+    </Components>
+   </Object>
    <Object Type="EntityWithComponent" Layer="DoNotDelete" LayerGUID="76ac1621-e46f-5b0f-faf8-8d3307cdac48" Id="19bff7ff-f091-a479-8a31-3718bd1a1d68" Name="Camera_Player" Pos="525,534.10455,33.739269" Rotate="0.99999988,0,0,0" Scale="1,1,1" ColorRGB="65535" UseCustomLevelLayerColor="0" Flags="2" MinSpec="0" MatLayersMask="0" OutdoorOnly="0" CastShadow="1" CastShadowMinspec="1" DynamicDistanceShadows="0" GIMode="0" LodRatio="100" ViewDistRatio="100" HiddenInGame="0" RecvWind="0" RenderNearest="0" NoStaticDecals="0" EntityClass="Entity" HasEntity="1">
     <Properties />
     <Components>
@@ -44,7 +76,7 @@
     <FlowGraph Description="" Group="UI" enabled="1" MultiPlayer="ClientServer">
      <Nodes>
       <Node Id="1" Class="UI:Display:Display" pos="-54,-270,0">
-       <Inputs uiElements_Element="CameraRayToFlashTest" instanceID="-1"/>
+       <Inputs uiElements_Element="CameraRayUI" instanceID="-1"/>
       </Node>
       <Node Id="2" Class="Flash:EnableDynTexOnObject" pos="0,0,0" GraphEntity="0">
        <Inputs entityId="0" Slot="0" SubMtlId="0" TexSlot="0" Enable="0" Disable="0"/>
@@ -59,65 +91,6 @@
      </Edges>
      <GraphTokens />
     </FlowGraph>
-   </Object>
-   <Object Type="EntityWithComponent" Layer="DoNotDelete" LayerGUID="76ac1621-e46f-5b0f-faf8-8d3307cdac48" Id="aca3b57a-b909-d6c4-7e00-cfe6fc928e01" Name="PointLight" Pos="526.83539,534.88135,32.214573" Rotate="1,0,0,3.7584096e-13" Scale="1,1,1" ColorRGB="65535" UseCustomLevelLayerColor="0" Flags="2" MinSpec="0" MatLayersMask="0" OutdoorOnly="0" CastShadow="1" CastShadowMinspec="1" DynamicDistanceShadows="0" GIMode="0" LodRatio="100" ViewDistRatio="100" HiddenInGame="0" RecvWind="0" RenderNearest="0" NoStaticDecals="0" EntityClass="Entity" HasEntity="1">
-    <Properties />
-    <Components>
-     <Component CryXmlVersion="2" TypeGUID="0a86908d-642f-4590-acef-484e8e39f31b" TypeName="Cry::DefaultComponents::CPointLightComponent" GUID="9c0dccef-fbc9-5e44-57cc-267d35b04664" Name="" UserAdded="true">
-      <Transform>
-       <translation>
-        <position>
-         <element element="0"/>
-         <element element="0"/>
-         <element element="0"/>
-        </position>
-       </translation>
-       <rotation x="0" y="-0" z="0"/>
-       <scale>
-        <element element="1"/>
-        <element element="1"/>
-        <element element="1"/>
-       </scale>
-      </Transform>
-      <properties Active="true" Radius="10" ViewDistance="50">
-       <Optics Enable="true" LensFlare="" AttachtToSun="false" FlareFOV="360"/>
-       <Color DiffMult="1" SpecMult="1">
-        <Color r="1" g="1" b="1" a="1"/>
-       </Color>
-       <Shadows ShadowSpec="None" ShadowBias="1" ShadowSlopeBias="1" ShadownResolution="1" ShadowUpdateMin="4" ShadowMinRes="0" ShadowUpdateRatio="1"/>
-       <Options AttenuationBulbSize="0.1" IgnoreVisAreas="false" AffectVolumetricFog="true" VolumetricFogOnly="false" OnlyAffectThisArea="true" LinkToSkyColor="false" Ambient="false" FogRadialLobe="0" GIMode="None"/>
-       <Animations Style="0" Speed="1"/>
-       <Shape Shape="Point" TwoSided="false" TexturePath="" Width="1" Height="1"/>
-      </properties>
-     </Component>
-    </Components>
-   </Object>
-   <Object Type="EmptyEntity" Layer="DoNotDelete" LayerGUID="76ac1621-e46f-5b0f-faf8-8d3307cdac48" Id="2a4d0f36-c642-a395-e10c-8af64bc31b50" Name="Body_Player" Pos="525,533.39148,32" Rotate="0.99999988,2.8421709e-13,-1.9710163e-25,7.5168111e-13" Scale="1,1,1" ColorRGB="65535" UseCustomLevelLayerColor="0" Flags="2" MinSpec="0" MatLayersMask="0" OutdoorOnly="0" CastShadow="1" CastShadowMinspec="1" DynamicDistanceShadows="0" GIMode="0" LodRatio="100" ViewDistRatio="100" HiddenInGame="0" RecvWind="0" RenderNearest="0" NoStaticDecals="0" EntityClass="Entity" HasEntity="1">
-    <Properties />
-    <Components>
-     <Component CryXmlVersion="2" TypeGUID="5f543092-53ea-46d7-9376-266e778317d7" TypeName="Cry::DefaultComponents::CAnimatedMeshComponent" GUID="daabfe47-f658-18a8-1cf4-09b8378bb0c4" Name="" UserAdded="true">
-      <Transform>
-       <translation>
-        <position>
-         <element element="0"/>
-         <element element="0"/>
-         <element element="0"/>
-        </position>
-       </translation>
-       <rotation x="0" y="4.0710851e-13" z="0"/>
-       <scale>
-        <element element="1"/>
-        <element element="1"/>
-        <element element="1"/>
-       </scale>
-      </Transform>
-      <properties Type="RenderAndCollider" FilePath="objects/human/character.cdf" Material="objects/human/Character.mtl" IsUsingRawAnimationName="false" Animation="" Loop="false" AnimSpeed="1">
-       <IEditorEntityComponent />
-       <Render ShadowSpec="Low" IgnoreVisArea="false" IgnoreTerrainLayerBlend="false" IgnoreDecalBlend="false" ViewDistRatio="100" LODDistance="100" GIMode="None"/>
-       <Physics WeightType="EWeightType::Mass" Density="9.9999997e-05" Mass="10"/>
-      </properties>
-     </Component>
-    </Components>
    </Object>
    <Object Type="EmptyEntity" Layer="DoNotDelete" LayerGUID="76ac1621-e46f-5b0f-faf8-8d3307cdac48" Id="d6675c91-0f61-3e55-cf85-6d5a6208ab2f" Name="RightController-1" Pos="525,534.49219,33" Rotate="1,-8.6699595e-07,-2.5635855e-26,-2.9568599e-20" Scale="1,1,1" ColorRGB="65535" UseCustomLevelLayerColor="0" MinSpec="0" MatLayersMask="0" OutdoorOnly="0" CastShadow="1" CastShadowMinspec="1" DynamicDistanceShadows="0" GIMode="0" LodRatio="100" ViewDistRatio="100" HiddenInGame="0" RecvWind="0" RenderNearest="0" NoStaticDecals="0" EntityClass="Entity" HasEntity="1">
     <Properties />
@@ -153,7 +126,7 @@
          <element element="0"/>
         </position>
        </translation>
-       <rotation x="-49.999569" y="-0" z="-180"/>
+       <rotation x="-49.999561" y="4.07111e-13" z="180"/>
        <scale>
         <element element="9.9999962"/>
         <element element="9.9999971"/>
@@ -161,6 +134,33 @@
        </scale>
       </Transform>
       <properties Type="RenderAndCollider" FilePath="objects/quest2/RightController.cdf" Material="Default" IsUsingRawAnimationName="false" Animation="" Loop="false" AnimSpeed="1">
+       <IEditorEntityComponent />
+       <Render ShadowSpec="Low" IgnoreVisArea="false" IgnoreTerrainLayerBlend="false" IgnoreDecalBlend="false" ViewDistRatio="100" LODDistance="100" GIMode="None"/>
+       <Physics WeightType="EWeightType::Mass" Density="9.9999997e-05" Mass="10"/>
+      </properties>
+     </Component>
+    </Components>
+   </Object>
+   <Object Type="EmptyEntity" Layer="DoNotDelete" LayerGUID="76ac1621-e46f-5b0f-faf8-8d3307cdac48" Id="2a4d0f36-c642-a395-e10c-8af64bc31b50" Name="Body_Player" Pos="525,533.39148,32" Rotate="0.99999988,2.8421709e-13,-1.9710163e-25,7.5168111e-13" Scale="1,1,1" ColorRGB="65535" UseCustomLevelLayerColor="0" Flags="2" MinSpec="0" MatLayersMask="0" OutdoorOnly="0" CastShadow="1" CastShadowMinspec="1" DynamicDistanceShadows="0" GIMode="0" LodRatio="100" ViewDistRatio="100" HiddenInGame="0" RecvWind="0" RenderNearest="0" NoStaticDecals="0" EntityClass="Entity" HasEntity="1">
+    <Properties />
+    <Components>
+     <Component CryXmlVersion="2" TypeGUID="5f543092-53ea-46d7-9376-266e778317d7" TypeName="Cry::DefaultComponents::CAnimatedMeshComponent" GUID="daabfe47-f658-18a8-1cf4-09b8378bb0c4" Name="" UserAdded="true">
+      <Transform>
+       <translation>
+        <position>
+         <element element="0"/>
+         <element element="0"/>
+         <element element="0"/>
+        </position>
+       </translation>
+       <rotation x="0" y="4.0710843e-13" z="0"/>
+       <scale>
+        <element element="1"/>
+        <element element="1"/>
+        <element element="1"/>
+       </scale>
+      </Transform>
+      <properties Type="RenderAndCollider" FilePath="objects/human/character.cdf" Material="objects/human/Character.mtl" IsUsingRawAnimationName="false" Animation="" Loop="false" AnimSpeed="1">
        <IEditorEntityComponent />
        <Render ShadowSpec="Low" IgnoreVisArea="false" IgnoreTerrainLayerBlend="false" IgnoreDecalBlend="false" ViewDistRatio="100" LODDistance="100" GIMode="None"/>
        <Physics WeightType="EWeightType::Mass" Density="9.9999997e-05" Mass="10"/>
@@ -202,7 +202,7 @@
          <element element="0"/>
         </position>
        </translation>
-       <rotation x="-49.999569" y="-0" z="-180"/>
+       <rotation x="-49.999561" y="4.07111e-13" z="180"/>
        <scale>
         <element element="10"/>
         <element element="10"/>
@@ -216,9 +216,6 @@
       </properties>
      </Component>
     </Components>
-   </Object>
-   <Object Type="Brush" Layer="DoNotDelete" LayerGUID="76ac1621-e46f-5b0f-faf8-8d3307cdac48" Id="30850722-d666-62e2-c45d-e53cf6cebddc" Name="Character-1" Pos="525,534,29.992229" Rotate="-8.7422769e-08,0,-0,-0.99999982" Scale="1,1,1" ColorRGB="16777215" UseCustomLevelLayerColor="0" MinSpec="0" MatLayersMask="0" Prefab="objects/human/Character.cgf" IgnoreVisareas="0" CastShadowMaps="1" GIMode="1" RainOccluder="1" SupportSecondVisarea="0" DynamicDistanceShadows="0" Hideable="0" LodRatio="100" ViewDistRatio="100" ExcludeFromNavigation="0" NoDynamicWater="0" AIRadius="-1" NoStaticDecals="0" RecvWind="0" Occluder="0" DrawLast="0" ShadowLodBias="0" IgnoreTerrainLayerBlend="0" IgnoreDecalBlend="0" RndFlags="180060000408">
-    <CollisionFiltering />
    </Object>
    <Object Type="EmptyEntity" Layer="DoNotDelete" LayerGUID="76ac1621-e46f-5b0f-faf8-8d3307cdac48" Id="bb365db9-80ff-6795-f73f-e9a34b10f6fc" Name="Entity-3" Pos="524.66345,537.44391,36.410099" Rotate="1,0,0,0" Scale="1,1,1" ColorRGB="65535" UseCustomLevelLayerColor="0" MinSpec="0" MatLayersMask="0" OutdoorOnly="0" CastShadow="1" CastShadowMinspec="1" DynamicDistanceShadows="0" GIMode="0" LodRatio="100" ViewDistRatio="100" HiddenInGame="0" RecvWind="0" RenderNearest="0" NoStaticDecals="0" EntityClass="Entity" HasEntity="1">
     <Properties />
@@ -240,6 +237,9 @@
      </Edges>
      <GraphTokens />
     </FlowGraph>
+   </Object>
+   <Object Type="Brush" Layer="DoNotDelete" LayerGUID="76ac1621-e46f-5b0f-faf8-8d3307cdac48" Id="30850722-d666-62e2-c45d-e53cf6cebddc" Name="Character-1" Pos="525,534,29.992229" Rotate="-8.7422769e-08,0,-0,-0.99999982" Scale="1,1,1" ColorRGB="16777215" UseCustomLevelLayerColor="0" MinSpec="0" MatLayersMask="0" Prefab="objects/human/Character.cgf" IgnoreVisareas="0" CastShadowMaps="1" GIMode="1" RainOccluder="1" SupportSecondVisarea="0" DynamicDistanceShadows="0" Hideable="0" LodRatio="100" ViewDistRatio="100" ExcludeFromNavigation="0" NoDynamicWater="0" AIRadius="-1" NoStaticDecals="0" RecvWind="0" Occluder="0" DrawLast="0" ShadowLodBias="0" IgnoreTerrainLayerBlend="0" IgnoreDecalBlend="0" RndFlags="180060000408">
+    <CollisionFiltering />
    </Object>
    <Object Type="EmptyEntity" Layer="DoNotDelete" LayerGUID="76ac1621-e46f-5b0f-faf8-8d3307cdac48" Id="55e0caf8-46e0-3f9f-c340-ed1161640276" Name="Entity-30" Pos="527.80597,540.2226,33.399548" Rotate="1,0,0,0" Scale="1,1,1" ColorRGB="65535" UseCustomLevelLayerColor="0" MinSpec="0" MatLayersMask="0" OutdoorOnly="0" CastShadow="1" CastShadowMinspec="1" DynamicDistanceShadows="0" GIMode="0" LodRatio="100" ViewDistRatio="100" HiddenInGame="0" RecvWind="0" RenderNearest="0" NoStaticDecals="0" EntityClass="Entity" HasEntity="1">
     <Properties />
