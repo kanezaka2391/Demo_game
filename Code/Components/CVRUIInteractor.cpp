@@ -80,7 +80,6 @@ bool CVRUIInteractor::Update(IPhysicalEntity* pCollider, IEntity* pHitEntity, co
 		(pHitMaterial && strstr(pHitMaterial->GetName(), "objects/test/crosshair"));
 	if (!hitEntity33)
 		return false;
-	CryLogAlways("[VRUI] UI entity candidate hit: %s", pHitEntity->GetName());
 
 	float u = 0.0f;
 	float v = 0.0f;
@@ -109,7 +108,8 @@ bool CVRUIInteractor::Update(IPhysicalEntity* pCollider, IEntity* pHitEntity, co
 				SFlashVarValue(triggerJustPressed)
 			};
 			const bool invokeSucceeded = m_pCachedFlashPlayer->Invoke("root.SetRayCursorPos", args, 3);
-			CryLogAlways("[VRUI] Invoke %s (u=%.3f, v=%.3f)", invokeSucceeded ? "succeeded" : "failed", u, flashV);
+			if (!invokeSucceeded)
+				CryWarning(VALIDATOR_MODULE_GAME, VALIDATOR_WARNING, "[VRUI] SetRayCursorPos Invoke failed");
 			m_bRayCursorVisible = true;
 			return true;
 		}
