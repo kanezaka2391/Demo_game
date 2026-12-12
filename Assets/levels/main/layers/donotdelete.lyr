@@ -1,5 +1,5 @@
 <ObjectLayer>
- <Layer Name="DoNotDelete" FullName="DoNotDelete" GUID="76ac1621-e46f-5b0f-faf8-8d3307cdac48" Hidden="0" Frozen="0" Expanded="0" Type="0" Exportable="1" ExportLayerPak="1" DefaultLoaded="1" HavePhysics="1" IsDefaultColor="1" Color="4671303" Timestamp="1797035052">
+ <Layer Name="DoNotDelete" FullName="DoNotDelete" GUID="76ac1621-e46f-5b0f-faf8-8d3307cdac48" Hidden="0" Frozen="0" Expanded="0" Type="0" Exportable="1" ExportLayerPak="1" DefaultLoaded="1" HavePhysics="1" IsDefaultColor="1" Color="4671303" Timestamp="1797099761">
   <LayerObjects>
    <Object Type="EntityWithComponent" Layer="DoNotDelete" LayerGUID="76ac1621-e46f-5b0f-faf8-8d3307cdac48" Id="aca3b57a-b909-d6c4-7e00-cfe6fc928e01" Name="PointLight" Pos="526.83539,534.88135,32.214573" Rotate="1,0,0,3.7584096e-13" Scale="1,1,1" ColorRGB="65535" UseCustomLevelLayerColor="0" MinSpec="0" MatLayersMask="0" OutdoorOnly="0" CastShadow="1" CastShadowMinspec="1" DynamicDistanceShadows="0" GIMode="0" LodRatio="100" ViewDistRatio="100" HiddenInGame="0" RecvWind="0" RenderNearest="0" NoStaticDecals="0" EntityClass="Entity" HasEntity="1">
     <Properties />
@@ -33,6 +33,14 @@
      </Component>
     </Components>
    </Object>
+   <Object Type="EntityWithComponent" Layer="DoNotDelete" LayerGUID="76ac1621-e46f-5b0f-faf8-8d3307cdac48" Id="19bff7ff-f091-a479-8a31-3718bd1a1d68" Name="Camera_Player" Pos="525,534.10455,33.739269" Rotate="0.99999988,0,0,0" Scale="1,1,1" ColorRGB="65535" UseCustomLevelLayerColor="0" Flags="2" MinSpec="0" MatLayersMask="0" OutdoorOnly="0" CastShadow="1" CastShadowMinspec="1" DynamicDistanceShadows="0" GIMode="0" LodRatio="100" ViewDistRatio="100" HiddenInGame="0" RecvWind="0" RenderNearest="0" NoStaticDecals="0" EntityClass="Entity" HasEntity="1">
+    <Properties />
+    <Components>
+     <Component CryXmlVersion="2" TypeGUID="f30cef6c-c845-4833-bc58-eaf64a14fe90" TypeName="Cry::DefaultComponents::VirtualReality::CRoomscaleCameraComponent" GUID="fa1b9919-5974-df48-f18e-991f5dbd17d7" Name="" UserAdded="true">
+      <properties Active="true" NearPlane="0.001" FarPlane="1024"/>
+     </Component>
+    </Components>
+   </Object>
    <Object Type="EntityWithStaticMeshComponent" Layer="DoNotDelete" LayerGUID="76ac1621-e46f-5b0f-faf8-8d3307cdac48" Id="b40e0776-9f31-8588-c459-6138643458c2" Name="Entity-33" Pos="526.94977,538.54694,31.999691" Rotate="0.99999988,0,0,0" Scale="1.92,0.010071559,1.08" ColorRGB="65535" UseCustomLevelLayerColor="0" Material="objects/test/crosshair" MinSpec="0" MatLayersMask="0" OutdoorOnly="0" CastShadow="1" CastShadowMinspec="1" DynamicDistanceShadows="0" GIMode="0" LodRatio="100" ViewDistRatio="100" HiddenInGame="0" RecvWind="0" RenderNearest="0" NoStaticDecals="0" EntityClass="Entity" HasEntity="1">
     <Properties />
     <Components>
@@ -52,7 +60,7 @@
         <element element="1"/>
        </scale>
       </Transform>
-      <properties Type="RenderAndCollider" FilePath="objects/default/primitive_cube.cgf" Material="objects/test/crosshair.mtl">
+      <properties Type="RenderAndCollider" FilePath="objects/default/primitive_cube.cgf" Material="objects/test/camerarayui.mtl">
        <IEditorEntityComponent />
        <Render ShadowSpec="Low" IgnoreVisArea="false" IgnoreTerrainLayerBlend="false" IgnoreDecalBlend="false" ViewDistRatio="100" LODDistance="100" GIMode="None"/>
        <Physics WeightType="EWeightType::Mass" Density="9.9999997e-05" Mass="10"/>
@@ -84,14 +92,6 @@
      <GraphTokens />
     </FlowGraph>
    </Object>
-   <Object Type="EntityWithComponent" Layer="DoNotDelete" LayerGUID="76ac1621-e46f-5b0f-faf8-8d3307cdac48" Id="19bff7ff-f091-a479-8a31-3718bd1a1d68" Name="Camera_Player" Pos="525,534.10455,33.739269" Rotate="0.99999988,0,0,0" Scale="1,1,1" ColorRGB="65535" UseCustomLevelLayerColor="0" Flags="2" MinSpec="0" MatLayersMask="0" OutdoorOnly="0" CastShadow="1" CastShadowMinspec="1" DynamicDistanceShadows="0" GIMode="0" LodRatio="100" ViewDistRatio="100" HiddenInGame="0" RecvWind="0" RenderNearest="0" NoStaticDecals="0" EntityClass="Entity" HasEntity="1">
-    <Properties />
-    <Components>
-     <Component CryXmlVersion="2" TypeGUID="f30cef6c-c845-4833-bc58-eaf64a14fe90" TypeName="Cry::DefaultComponents::VirtualReality::CRoomscaleCameraComponent" GUID="fa1b9919-5974-df48-f18e-991f5dbd17d7" Name="" UserAdded="true">
-      <properties Active="true" NearPlane="0.001" FarPlane="1024"/>
-     </Component>
-    </Components>
-   </Object>
    <Object Type="EmptyEntity" Layer="DoNotDelete" LayerGUID="76ac1621-e46f-5b0f-faf8-8d3307cdac48" Id="2b6bff2b-7f88-1061-a212-2ac323cb1bda" Name="RightHand-1" Pos="525,534.49213,33" Rotate="0.99999988,0,0,0" Scale="1,1,1" ColorRGB="65535" UseCustomLevelLayerColor="0" MinSpec="0" MatLayersMask="0" OutdoorOnly="0" CastShadow="1" CastShadowMinspec="1" DynamicDistanceShadows="0" GIMode="0" LodRatio="100" ViewDistRatio="100" HiddenInGame="0" RecvWind="0" RenderNearest="0" NoStaticDecals="0" EntityClass="Entity" HasEntity="1">
     <Properties />
     <Components>
@@ -104,7 +104,7 @@
          <element element="0"/>
         </position>
        </translation>
-       <rotation x="0" y="-0" z="-180"/>
+       <rotation x="0" y="0" z="180"/>
        <scale>
         <element element="1"/>
         <element element="1"/>
@@ -131,7 +131,7 @@
          <element element="0"/>
         </position>
        </translation>
-       <rotation x="-49.999775" y="4.07111e-13" z="-180"/>
+       <rotation x="-49.999767" y="-0" z="180"/>
        <scale>
         <element element="10"/>
         <element element="10.000001"/>
@@ -158,7 +158,7 @@
          <element element="0"/>
         </position>
        </translation>
-       <rotation x="0" y="4.0710716e-13" z="0"/>
+       <rotation x="0" y="4.0710707e-13" z="0"/>
        <scale>
         <element element="1"/>
         <element element="1"/>
@@ -185,7 +185,7 @@
          <element element="0"/>
         </position>
        </translation>
-       <rotation x="-49.999855" y="-0" z="-180"/>
+       <rotation x="-49.999844" y="-0" z="180"/>
        <scale>
         <element element="9.9999981"/>
         <element element="10"/>
@@ -233,7 +233,7 @@
          <element element="0"/>
         </position>
        </translation>
-       <rotation x="0" y="-0" z="-180"/>
+       <rotation x="0" y="0" z="180"/>
        <scale>
         <element element="1"/>
         <element element="1"/>

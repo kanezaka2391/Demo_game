@@ -1,10 +1,11 @@
-<AssetMetadata version="0" type="Level" guid="a04ffdf1-e1f8-afa0-cc5a-53f31fbf3bd6" source="" timestamp="1797036014">
+<AssetMetadata version="0" type="Level" guid="a04ffdf1-e1f8-afa0-cc5a-53f31fbf3bd6" source="" timestamp="1797099761">
  <Files>
   <File path="main/main.level"/>
  </Files>
  <Dependencies>
   <Path usageCount="1">%ENGINE%/EngineAssets/Shading/default.env</Path>
   <Path>%engine%/config/defaultscripts/compressionpolicy.xml</Path>
+  <Path>%engine%/engineassets/icons/averagememoryusage.dds</Path>
   <Path>%engine%/engineassets/icons/highmemoryusage.dds</Path>
   <Path>%engine%/engineassets/icons/livepreview.dds</Path>
   <Path>%engine%/engineassets/objects/primitive_cube.cgf</Path>
@@ -39,7 +40,6 @@
   <Path>objects/quest2/rightcontroller.cdf</Path>
   <Path>objects/quest2/rightcontroller.chr</Path>
   <Path>objects/quest2/rightcontroller_rightlowpoly.skin</Path>
-  <Path>objects/test/crosshair.mtl</Path>
   <Path>scripts/ai/factions.xml</Path>
  </Dependencies>
 </AssetMetadata>
