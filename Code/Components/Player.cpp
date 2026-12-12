@@ -39,6 +39,10 @@ CRY_STATIC_AUTO_REGISTER_FUNCTION(&RegisterPlayerComponent);
 
 void CPlayerComponent::Initialize() {
 	m_vrHands.SetContext(m_pEntity, &m_vrUIInteractor);
+	m_vrUIInteractor.SetHumanHandsToggleCallback([this]() {
+		m_bShowHumanHands = !m_bShowHumanHands;
+		CryLogAlways("[UIButton] Human hands %s", m_bShowHumanHands ? "shown" : "hidden");
+	});
   // Mark the entity to be replicated over the network
   m_pEntity->GetNetEntity()->BindToNetwork();
 
@@ -262,6 +266,8 @@ void CPlayerComponent::InitializeLocalPlayer()
     IEntitySystem *pES = gEnv->pEntitySystem;
     IEntity *pLeftCtrl = pES->FindEntityByName("LeftController-1");
     IEntity *pRightCtrl = pES->FindEntityByName("RightController-1");
+    m_pLeftHandEntity = pES->FindEntityByName("LeftHand-1");
+    m_pRightHandEntity = pES->FindEntityByName("RightHand-1");
     if (pLeftCtrl) {
       m_pEntity->AttachChild(pLeftCtrl);
       pLeftCtrl->SetPos(ZERO);
@@ -583,6 +589,22 @@ void CPlayerComponent::ProcessEvent(const SEntityEvent &event) {
             pRightCtrl->SetRotation(bodyYawQ * rightTS.pose.orientation);
           }
         }
+
+        // Copy the final controller world transform so lost-tracking fallback
+        // behavior is shared exactly with the controller visuals.
+        if (m_pLeftHandEntity && pLeftCtrl)
+          m_pLeftHandEntity->SetWorldTM(pLeftCtrl->GetWorldTM());
+        if (m_pRightHandEntity && pRightCtrl)
+          m_pRightHandEntity->SetWorldTM(pRightCtrl->GetWorldTM());
+
+        if (m_pLeftHandEntity)
+          m_pLeftHandEntity->Hide(!m_bShowHumanHands);
+        if (m_pRightHandEntity)
+          m_pRightHandEntity->Hide(!m_bShowHumanHands);
+        if (pLeftCtrl)
+          pLeftCtrl->Hide(m_bShowHumanHands);
+        if (pRightCtrl)
+          pRightCtrl->Hide(m_bShowHumanHands);
 
         // === VR Controller Interaction（行业标准：Kinematic Follow + 历史速度投掷）===
         auto handleControllerInteraction = [&](IEntity* pCtrl, EHmdController ctrlId,

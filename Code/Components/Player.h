@@ -110,6 +110,9 @@ protected:
 	bool m_isAlive = false;
 	bool m_localPlayerInitialized = false;
 	bool m_localInitDeferredLogged = false;
+	bool m_bShowHumanHands = false;
+	IEntity* m_pLeftHandEntity = nullptr;
+	IEntity* m_pRightHandEntity = nullptr;
 	Vec3 m_sandboxCameraOffset = ZERO;
 	bool m_sandboxCameraFollowActive = false;
 

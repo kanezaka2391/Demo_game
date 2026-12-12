@@ -125,6 +125,14 @@ void CVRUIInteractor::HandleFSCommand(const char* pCommand, const char* pArgs, v
 		return;
 
 	const char* buttonName = pArgs ? pArgs : "";
+	if (strcmp(buttonName, "TestButton2") == 0)
+	{
+		if (m_toggleHumanHands)
+			m_toggleHumanHands();
+		CryLogAlways("[UIButton] TestButton2 toggled human hands");
+		return;
+	}
+
 	if (strcmp(buttonName, "TestButton1") == 0)
 	{
 		if (gEnv && gEnv->pConsole)
