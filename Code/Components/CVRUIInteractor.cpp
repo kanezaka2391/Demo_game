@@ -60,11 +60,14 @@ IFlashPlayer* FindFlashPlayerFromEntity(IEntity* pEntity)
 
 CVRUIInteractor::~CVRUIInteractor()
 {
-	if (m_fsCommandHandlerRegistered && m_pCachedFlashPlayer)
-	{
-		m_pCachedFlashPlayer->SetFSCommandHandler(nullptr);
-		m_fsCommandHandlerRegistered = false;
-	}
+	Reset();
+}
+
+void CVRUIInteractor::Reset()
+{
+	m_pCachedFlashPlayer = nullptr;
+	m_fsCommandHandlerRegistered = false;
+	m_bRayCursorVisible = false;
 }
 
 bool CVRUIInteractor::Update(IPhysicalEntity* pCollider, IEntity* pHitEntity, const Vec3& rayOrigin, const Vec3& rayDirection, float maxRayDist, bool triggerJustPressed)
@@ -77,6 +80,7 @@ bool CVRUIInteractor::Update(IPhysicalEntity* pCollider, IEntity* pHitEntity, co
 		(pHitMaterial && strstr(pHitMaterial->GetName(), "objects/test/crosshair"));
 	if (!hitEntity33)
 		return false;
+	CryLogAlways("[VRUI] UI entity candidate hit: %s", pHitEntity->GetName());
 
 	float u = 0.0f;
 	float v = 0.0f;
@@ -86,13 +90,17 @@ bool CVRUIInteractor::Update(IPhysicalEntity* pCollider, IEntity* pHitEntity, co
 	if (returnedEntityId >= 0)
 	{
 		if (!m_pCachedFlashPlayer)
+		{
 			m_pCachedFlashPlayer = FindFlashPlayerFromEntity(pHitEntity);
+			CryLogAlways("[VRUI] Flash player lookup result: %p", m_pCachedFlashPlayer);
+		}
 		if (m_pCachedFlashPlayer)
 		{
 			if (!m_fsCommandHandlerRegistered)
 			{
 				m_pCachedFlashPlayer->SetFSCommandHandler(this);
 				m_fsCommandHandlerRegistered = true;
+				CryLogAlways("[VRUI] FSCommand handler registered on Flash player %p", m_pCachedFlashPlayer);
 			}
 			const float flashV = v;
 			SFlashVarValue args[3] = {
@@ -100,11 +108,15 @@ bool CVRUIInteractor::Update(IPhysicalEntity* pCollider, IEntity* pHitEntity, co
 				SFlashVarValue(flashV),
 				SFlashVarValue(triggerJustPressed)
 			};
-			m_pCachedFlashPlayer->Invoke("root.SetRayCursorPos", args, 3);
+			const bool invokeSucceeded = m_pCachedFlashPlayer->Invoke("root.SetRayCursorPos", args, 3);
+			CryLogAlways("[VRUI] Invoke %s (u=%.3f, v=%.3f)", invokeSucceeded ? "succeeded" : "failed", u, flashV);
 			m_bRayCursorVisible = true;
 			return true;
 		}
+		CryLogAlways("[VRUI] UI ray hit but no Flash player was found");
 	}
+	else
+		CryLogAlways("[VRUI] Detailed ray hit info returned no UI hit (id=%d)", returnedEntityId);
 
 	return false;
 }

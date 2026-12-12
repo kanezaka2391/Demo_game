@@ -30,6 +30,17 @@ struct SVRHandGrabState
 	int histCount = 0;
 
 	void ResetHistory() { histIdx = 0; histCount = 0; }
+	void Reset()
+	{
+		grabbedEntityId = INVALID_ENTITYID;
+		pointerRayEntityId = INVALID_ENTITYID;
+		currentGrabMode = EGrabMode::None;
+		wasGripPressed = false;
+		wasTriggerPressed = false;
+		grabLocalOffset = ZERO;
+		grabLocalRotOffset = IDENTITY;
+		ResetHistory();
+	}
 	void AddHistory(const Vec3& pos, float t)
 	{
 		posHistory[histIdx] = pos;
@@ -51,6 +62,7 @@ struct SVRHandGrabState
 class CVRPlayerHands
 {
 public:
+	void Reset() { m_grabLeft.Reset(); m_grabRight.Reset(); }
 	void SetContext(IEntity* pPlayerEntity, CVRUIInteractor* pUIInteractor)
 	{
 		m_pPlayerEntity = pPlayerEntity;

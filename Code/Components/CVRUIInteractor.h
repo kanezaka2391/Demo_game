@@ -13,6 +13,7 @@ class CVRUIInteractor final : public IFSCommandHandler
 {
 public:
 	~CVRUIInteractor();
+	void Reset();
 
 	bool Update(IPhysicalEntity* pCollider, IEntity* pHitEntity, const Vec3& rayOrigin, const Vec3& rayDirection, float maxRayDist, bool triggerJustPressed);
 	void UpdateVisibility(bool leftHit, bool rightHit);

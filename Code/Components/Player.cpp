@@ -694,6 +694,12 @@ void CPlayerComponent::ProcessEvent(const SEntityEvent &event) {
 
   case Cry::Entity::EEvent::Reset:
     m_isAlive = event.nParam[0] != 0;
+    m_vrUIInteractor.Reset();
+    m_vrHands.Reset();
+    m_localPlayerInitialized = false;
+    m_pLeftHandEntity = nullptr;
+    m_pRightHandEntity = nullptr;
+    CryLogAlways("[VRUI] Player reset: Flash cache and VR hand states cleared");
     break;
   }
 }
