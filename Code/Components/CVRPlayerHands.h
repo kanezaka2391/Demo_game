@@ -62,7 +62,7 @@ struct SVRHandGrabState
 class CVRPlayerHands
 {
 public:
-	void Reset() { m_grabLeft.Reset(); m_grabRight.Reset(); }
+	void Reset();
 	void SetContext(IEntity* pPlayerEntity, CVRUIInteractor* pUIInteractor)
 	{
 		m_pPlayerEntity = pPlayerEntity;

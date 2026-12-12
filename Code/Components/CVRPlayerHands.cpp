@@ -9,6 +9,18 @@
 #include <CryRenderer/IRenderAuxGeom.h>
 #include <CryRenderer/IRenderer.h>
 
+void CVRPlayerHands::Reset()
+{
+	if (gEnv && gEnv->pEntitySystem) {
+		for (const char* rayName : { "VR_Ray_Left", "VR_Ray_Right" }) {
+			if (IEntity* pRayEntity = gEnv->pEntitySystem->FindEntityByName(rayName))
+				gEnv->pEntitySystem->RemoveEntity(pRayEntity->GetId(), true);
+		}
+	}
+	m_grabLeft.Reset();
+	m_grabRight.Reset();
+}
+
 bool CVRPlayerHands::UpdateGrabAndRay(IEntity* pCtrl, EHmdController ctrlId, const HmdTrackingState& ts,
 	const IHmdController* pController, bool isLeftHand,
 	Vec3& outHitPoint, bool& outHasHit)
@@ -71,15 +83,19 @@ bool CVRPlayerHands::UpdateGrabAndRay(IEntity* pCtrl, EHmdController ctrlId, con
 		ctrlWorldPos, isLeftHand ? ColorB(0, 180, 255, 255) : ColorB(255, 80, 80, 255),
 		hitPoint, isLeftHand ? ColorB(0, 180, 255, 255) : ColorB(255, 80, 80, 255), 3.0f);
 
+	const char* rayEntityName = isLeftHand ? "VR_Ray_Left" : "VR_Ray_Right";
 	IEntity* pRayEntity = gEnv->pEntitySystem->GetEntity(grabState.pointerRayEntityId);
+	if (!pRayEntity)
+		pRayEntity = gEnv->pEntitySystem->FindEntityByName(rayEntityName);
 	if (!pRayEntity) {
+		CryLogAlways("[RaySpawn] Spawning new ray entity: %s", rayEntityName);
 		SEntitySpawnParams spawnParams;
 		spawnParams.pClass = gEnv->pEntitySystem->GetClassRegistry()->FindClass("BasicEntity");
-		spawnParams.sName = isLeftHand ? "VR_Ray_Left" : "VR_Ray_Right";
+		spawnParams.sName = rayEntityName;
 		pRayEntity = gEnv->pEntitySystem->SpawnEntity(spawnParams);
 		if (pRayEntity) {
-			pRayEntity->LoadGeometry(0, "% engine% / EngineAssets / Objects / primitive_pyramid.cgf");
 			grabState.pointerRayEntityId = pRayEntity->GetId();
+			pRayEntity->LoadGeometry(0, "% engine% / EngineAssets / Objects / primitive_pyramid.cgf");
 			pCtrl->AttachChild(pRayEntity, SChildAttachParams(IEntity::ATTACHMENT_KEEP_TRANSFORMATION));
 		}
 	}
