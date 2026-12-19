@@ -1,0 +1,7 @@
+<MannequinPreview>
+ <controllerDef filename="Animations/Mannequin/Hands/Left/LeftHandControllerDefinition.xml"/>
+ <contexts>
+  <contextData name="LeftHand" enabled="1" database="Animations/Mannequin/Hands/Left/LeftHand.adb" context="LeftHandCharacter" model="objects/hands/Lefthand.cdf"/>
+ </contexts>
+ <History StartTime="0" EndTime="0"/>
+</MannequinPreview>

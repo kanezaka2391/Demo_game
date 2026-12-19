@@ -1,0 +1,12 @@
+<ParaGroup>
+ <Dimensions>
+  <Param name="BlendWeight" min="0.0" max="1.0" cells="3" />
+ </Dimensions>
+ <ExampleList>
+  <Example AName="lefthand_take_001" SetPara0="0.0" />
+  <Example AName="lefthand_take_002" SetPara0="1.0" />
+ </ExampleList>
+ <Blendable>
+  <Face p0="0" p1="1" />
+ </Blendable>
+</ParaGroup>
