@@ -22,10 +22,15 @@ compile_commands.json
 *.pak.info
 
 
-# Ignore all Assets except levels and libs
-/Assets/*
-!/Assets/levels/
-!/Assets/libs/
+# Ignore assets by default, with source and configuration exceptions
+/Assets/**
+!/Assets/**/
+!/Assets/**/*.xml
+!/Assets/**/*.adb
+!/Assets/**/*.bspace
+!/Assets/**/*.chrparams
+!/Assets/**/*.as
+!/Assets/**/*.animsettings
 !/Assets/levels/**
 !/Assets/libs/**
 
