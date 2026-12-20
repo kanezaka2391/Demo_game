@@ -111,6 +111,10 @@ protected:
 	bool m_localPlayerInitialized = false;
 	bool m_localInitDeferredLogged = false;
 	bool m_bShowHumanHands = false;
+	struct SLeftHandMannequin;
+	SLeftHandMannequin* m_pLeftHandMannequin = nullptr;
+	void UpdateLeftHandMannequin(float frameTime, float grip);
+	void ResetLeftHandMannequin();
 	IEntity* m_pLeftHandEntity = nullptr;
 	IEntity* m_pRightHandEntity = nullptr;
 	Vec3 m_sandboxCameraOffset = ZERO;

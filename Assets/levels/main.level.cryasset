@@ -1,9 +1,10 @@
-<AssetMetadata version="0" type="Level" guid="a04ffdf1-e1f8-afa0-cc5a-53f31fbf3bd6" source="" timestamp="1797099761">
+<AssetMetadata version="0" type="Level" guid="a04ffdf1-e1f8-afa0-cc5a-53f31fbf3bd6" source="" timestamp="1797737185">
  <Files>
   <File path="main/main.level"/>
  </Files>
  <Dependencies>
   <Path usageCount="1">%ENGINE%/EngineAssets/Shading/default.env</Path>
+  <Path>%editor%/objects/mtlplane.cgf</Path>
   <Path>%engine%/config/defaultscripts/compressionpolicy.xml</Path>
   <Path>%engine%/engineassets/icons/averagememoryusage.dds</Path>
   <Path>%engine%/engineassets/icons/highmemoryusage.dds</Path>
@@ -28,9 +29,13 @@
   <Path>objects/default/primitive_cube.cgf</Path>
   <Path>objects/hands/lefthand.cdf</Path>
   <Path>objects/hands/lefthand.chr</Path>
+  <Path>objects/hands/lefthand.mtl</Path>
+  <Path>objects/hands/lefthand.mtl</Path>
   <Path>objects/hands/lefthand_lhand.skin</Path>
+  <Path>objects/hands/lefthand_take_001.caf</Path>
   <Path>objects/hands/righthand.cdf</Path>
   <Path>objects/hands/righthand.chr</Path>
+  <Path>objects/hands/righthand.mtl</Path>
   <Path>objects/hands/righthand_rhand.skin</Path>
   <Path>objects/human/character.cdf</Path>
   <Path>objects/human/character_skeleton.chr</Path>
