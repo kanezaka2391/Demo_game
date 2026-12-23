@@ -1,7 +1,0 @@
-<ParaGroup>
- <Dimensions>
-  <Param Name="BlendWeight" Min="0" Max="1" Cells="8"/>
-  <Param Name="BlendWeight2" Min="0" Max="1" Cells="8"/>
- </Dimensions>
- <ExampleList />
-</ParaGroup>

@@ -2,6 +2,7 @@
  <AnimationList>
   <Animation name="#filepath" path="objects/hands"/>
   <Animation name="*" path="*/*.caf"/>
+  <Animation name="RightHandGrip" path="blendspace/RightHandGrip.bspace"/>
   <Animation name="*" path="*/*.bspace"/>
   <Animation name="*" path="*/*.comb"/>
  </AnimationList>
