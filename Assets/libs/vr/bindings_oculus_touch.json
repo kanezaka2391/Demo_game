@@ -1,0 +1,20 @@
+{
+  "action_manifest_version": 0,
+  "category": "steamvr_input",
+  "controller_type": "oculus_touch",
+  "name": "Demo VR Hands (Oculus Touch / Quest 2)",
+  "bindings": {
+    "/actions/hands": {
+      "skeleton": [
+        {
+          "output": "/actions/hands/in/skeletonleft",
+          "path": "/user/hand/left/input/skeleton/left"
+        },
+        {
+          "output": "/actions/hands/in/skeletonright",
+          "path": "/user/hand/right/input/skeleton/right"
+        }
+      ]
+    }
+  }
+}
