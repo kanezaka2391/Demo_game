@@ -114,8 +114,69 @@ void CPlayerComponent::UpdateLeftHandMannequin(float frameTime, float grip)
       eMotionParamID_BlendWeight, clamp_tpl(grip, 0.0f, 1.0f), 0.0f);
 }
 
+struct CPlayerComponent::SRightHandMannequin
+{
+  EntityId entityId = 0;
+  ICharacterInstance* character = nullptr;
+  SAnimationContext* context = nullptr;
+  IActionController* controller = nullptr;
+  _smart_ptr<IAction> action;
+  ~SRightHandMannequin()
+  {
+    if (controller) controller->Release();
+    action = nullptr;
+    delete context;
+  }
+};
+
+void CPlayerComponent::ResetRightHandMannequin()
+{
+  delete m_pRightHandMannequin;
+  m_pRightHandMannequin = nullptr;
+}
+
+void CPlayerComponent::UpdateRightHandMannequin(float frameTime, float grip)
+{
+  IEntity* entity = m_pRightHandEntity;
+  if (!entity || !gEnv->pGameFramework) return;
+  ICharacterInstance* character = nullptr;
+  for (int slot = 0; slot < 8 && !character; ++slot)
+    character = entity->GetCharacter(slot);
+  if (m_pRightHandMannequin &&
+      (m_pRightHandMannequin->entityId != entity->GetId() ||
+       m_pRightHandMannequin->character != character))
+    ResetRightHandMannequin();
+  if (!character) return;
+  if (!m_pRightHandMannequin)
+  {
+    IMannequin& mannequin = gEnv->pGameFramework->GetMannequinInterface();
+    IAnimationDatabaseManager& db = mannequin.GetAnimationDatabaseManager();
+    const SControllerDef* def = db.LoadControllerDef(
+        "Animations/Mannequin/Hands/Right/RightHandControllerDefinition.xml");
+    const IAnimationDatabase* adb = db.Load("Animations/Mannequin/Hands/Right/RightHand.adb");
+    if (!def || !adb) return;
+    const TagID scope = def->m_scopeContexts.Find("RightHandCharacter");
+    const FragmentID fragment = def->m_fragmentIDs.Find("Grip");
+    if (scope == TAG_ID_INVALID || fragment == FRAGMENT_ID_INVALID) return;
+    SRightHandMannequin* state = new SRightHandMannequin();
+    state->entityId = entity->GetId();
+    state->character = character;
+    state->context = new SAnimationContext(*def);
+    state->controller = mannequin.CreateActionController(entity, *state->context);
+    if (!state->controller) { delete state; return; }
+    state->controller->SetScopeContext(scope, *entity, character, adb);
+    state->action = new TAction<SAnimationContext>(0, fragment);
+    state->controller->Queue(*state->action);
+    m_pRightHandMannequin = state;
+  }
+  m_pRightHandMannequin->controller->Update(frameTime);
+  character->GetISkeletonAnim()->SetDesiredMotionParam(
+      eMotionParamID_BlendWeight, clamp_tpl(grip, 0.0f, 1.0f), 0.0f);
+}
+
 CPlayerComponent::~CPlayerComponent() {
   ResetLeftHandMannequin();
+  ResetRightHandMannequin();
 }
 
 // 输出实体骨骼关节信息（调试用）
@@ -693,6 +754,8 @@ void CPlayerComponent::ProcessEvent(const SEntityEvent &event) {
         if (bLeftValid) {
           m_vrAnimator.UpdateHandAnimation(pLeftCtrl, m_vrInput.GetLeftHandController(), frameTime, true, pController);
         }
+        if (bRightValid && pController)
+          UpdateRightHandMannequin(frameTime, pController->GetGripValue(m_vrInput.GetRightHandController()));
         if (bRightValid) {
           m_vrAnimator.UpdateHandAnimation(pRightCtrl, m_vrInput.GetRightHandController(), frameTime, false, pController);
         }
@@ -760,6 +823,7 @@ void CPlayerComponent::ProcessEvent(const SEntityEvent &event) {
   case Cry::Entity::EEvent::Reset:
     m_isAlive = event.nParam[0] != 0;
     ResetLeftHandMannequin();
+    ResetRightHandMannequin();
     m_vrUIInteractor.Reset();
     m_vrHands.Reset();
     m_localPlayerInitialized = false;

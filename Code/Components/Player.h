@@ -115,6 +115,10 @@ protected:
 	SLeftHandMannequin* m_pLeftHandMannequin = nullptr;
 	void UpdateLeftHandMannequin(float frameTime, float grip);
 	void ResetLeftHandMannequin();
+	struct SRightHandMannequin;
+	SRightHandMannequin* m_pRightHandMannequin = nullptr;
+	void UpdateRightHandMannequin(float frameTime, float grip);
+	void ResetRightHandMannequin();
 	IEntity* m_pLeftHandEntity = nullptr;
 	IEntity* m_pRightHandEntity = nullptr;
 	Vec3 m_sandboxCameraOffset = ZERO;

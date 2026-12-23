@@ -1,5 +1,5 @@
 <ObjectLayer>
- <Layer Name="DoNotDelete" FullName="DoNotDelete" GUID="76ac1621-e46f-5b0f-faf8-8d3307cdac48" Hidden="0" Frozen="0" Expanded="0" Type="0" Exportable="1" ExportLayerPak="1" DefaultLoaded="1" HavePhysics="1" IsDefaultColor="1" Color="4671303" Timestamp="1797464684">
+ <Layer Name="DoNotDelete" FullName="DoNotDelete" GUID="76ac1621-e46f-5b0f-faf8-8d3307cdac48" Hidden="0" Frozen="0" Expanded="0" Type="0" Exportable="1" ExportLayerPak="1" DefaultLoaded="1" HavePhysics="1" IsDefaultColor="1" Color="4671303" Timestamp="1797978412">
   <LayerObjects>
    <Object Type="EntityWithComponent" Layer="DoNotDelete" LayerGUID="76ac1621-e46f-5b0f-faf8-8d3307cdac48" Id="aca3b57a-b909-d6c4-7e00-cfe6fc928e01" Name="PointLight" Pos="526.83539,534.88135,32.214573" Rotate="1,0,0,3.7584096e-13" Scale="1,1,1" ColorRGB="65535" UseCustomLevelLayerColor="0" MinSpec="0" MatLayersMask="0" OutdoorOnly="0" CastShadow="1" CastShadowMinspec="1" DynamicDistanceShadows="0" GIMode="0" LodRatio="100" ViewDistRatio="100" HiddenInGame="0" RecvWind="0" RenderNearest="0" NoStaticDecals="0" EntityClass="Entity" HasEntity="1">
     <Properties />
@@ -92,33 +92,6 @@
      <GraphTokens />
     </FlowGraph>
    </Object>
-   <Object Type="EmptyEntity" Layer="DoNotDelete" LayerGUID="76ac1621-e46f-5b0f-faf8-8d3307cdac48" Id="2b6bff2b-7f88-1061-a212-2ac323cb1bda" Name="RightHand-1" Pos="525,534.49213,33" Rotate="0.99999988,0,0,0" Scale="1,1,1" ColorRGB="65535" UseCustomLevelLayerColor="0" MinSpec="0" MatLayersMask="0" OutdoorOnly="0" CastShadow="1" CastShadowMinspec="1" DynamicDistanceShadows="0" GIMode="0" LodRatio="100" ViewDistRatio="100" HiddenInGame="0" RecvWind="0" RenderNearest="0" NoStaticDecals="0" EntityClass="Entity" HasEntity="1">
-    <Properties />
-    <Components>
-     <Component CryXmlVersion="2" TypeGUID="5f543092-53ea-46d7-9376-266e778317d7" TypeName="Cry::DefaultComponents::CAnimatedMeshComponent" GUID="fcab1c1c-9222-baf1-8334-a92c68e9a3f3" Name="" UserAdded="true">
-      <Transform>
-       <translation>
-        <position>
-         <element element="0"/>
-         <element element="0"/>
-         <element element="0"/>
-        </position>
-       </translation>
-       <rotation x="0" y="0" z="180"/>
-       <scale>
-        <element element="1"/>
-        <element element="1"/>
-        <element element="1.0000007"/>
-       </scale>
-      </Transform>
-      <properties Type="RenderAndCollider" FilePath="objects/hands/RightHand.cdf" Material="Default" IsUsingRawAnimationName="false" Animation="" Loop="false" AnimSpeed="1">
-       <IEditorEntityComponent />
-       <Render ShadowSpec="Low" IgnoreVisArea="false" IgnoreTerrainLayerBlend="false" IgnoreDecalBlend="false" ViewDistRatio="100" LODDistance="100" GIMode="None"/>
-       <Physics WeightType="EWeightType::Mass" Density="9.9999997e-05" Mass="10"/>
-      </properties>
-     </Component>
-    </Components>
-   </Object>
    <Object Type="EmptyEntity" Layer="DoNotDelete" LayerGUID="76ac1621-e46f-5b0f-faf8-8d3307cdac48" Id="d6675c91-0f61-3e55-cf85-6d5a6208ab2f" Name="RightController-1" Pos="525,534.49219,33" Rotate="1,-8.6699595e-07,-2.5635855e-26,-2.9568599e-20" Scale="1,1,1" ColorRGB="65535" UseCustomLevelLayerColor="0" MinSpec="0" MatLayersMask="0" OutdoorOnly="0" CastShadow="1" CastShadowMinspec="1" DynamicDistanceShadows="0" GIMode="0" LodRatio="100" ViewDistRatio="100" HiddenInGame="0" RecvWind="0" RenderNearest="0" NoStaticDecals="0" EntityClass="Entity" HasEntity="1">
     <Properties />
     <Components>
@@ -131,7 +104,7 @@
          <element element="0"/>
         </position>
        </translation>
-       <rotation x="-49.999729" y="-0" z="180"/>
+       <rotation x="-49.999672" y="-4.07111e-13" z="-180"/>
        <scale>
         <element element="10"/>
         <element element="10.000001"/>
@@ -158,7 +131,7 @@
          <element element="0"/>
         </position>
        </translation>
-       <rotation x="0" y="4.071068e-13" z="0"/>
+       <rotation x="0" y="4.071065e-13" z="0"/>
        <scale>
         <element element="1"/>
         <element element="1"/>
@@ -185,7 +158,7 @@
          <element element="0"/>
         </position>
        </translation>
-       <rotation x="-49.999798" y="-4.07111e-13" z="180"/>
+       <rotation x="-49.99976" y="-0" z="180"/>
        <scale>
         <element element="9.9999981"/>
         <element element="10"/>
@@ -241,6 +214,33 @@
        </scale>
       </Transform>
       <properties Type="RenderAndCollider" FilePath="objects/hands/LeftHand.cdf" Material="Default" IsUsingRawAnimationName="false" Animation="objects/hands/lefthand_take_001.caf" Loop="true" AnimSpeed="1">
+       <IEditorEntityComponent />
+       <Render ShadowSpec="Low" IgnoreVisArea="false" IgnoreTerrainLayerBlend="false" IgnoreDecalBlend="false" ViewDistRatio="100" LODDistance="100" GIMode="None"/>
+       <Physics WeightType="EWeightType::Mass" Density="9.9999997e-05" Mass="10"/>
+      </properties>
+     </Component>
+    </Components>
+   </Object>
+   <Object Type="EmptyEntity" Layer="DoNotDelete" LayerGUID="76ac1621-e46f-5b0f-faf8-8d3307cdac48" Id="3ff68d5e-05a3-4f7f-0be3-877bf1391da7" Name="RightHand-1" Pos="525,534.49213,33" Rotate="0.99999988,0,0,0" Scale="1,1,1" ColorRGB="65535" UseCustomLevelLayerColor="0" MinSpec="0" MatLayersMask="0" OutdoorOnly="0" CastShadow="1" CastShadowMinspec="1" DynamicDistanceShadows="0" GIMode="0" LodRatio="100" ViewDistRatio="100" HiddenInGame="0" RecvWind="0" RenderNearest="0" NoStaticDecals="0" EntityClass="Entity" HasEntity="1">
+    <Properties />
+    <Components>
+     <Component CryXmlVersion="2" TypeGUID="5f543092-53ea-46d7-9376-266e778317d7" TypeName="Cry::DefaultComponents::CAnimatedMeshComponent" GUID="cd8e9e6f-9963-5a6d-23a8-453f097081ca" Name="" UserAdded="true">
+      <Transform>
+       <translation>
+        <position>
+         <element element="0"/>
+         <element element="0"/>
+         <element element="0"/>
+        </position>
+       </translation>
+       <rotation x="0" y="0" z="180"/>
+       <scale>
+        <element element="0.99999928"/>
+        <element element="0.99999928"/>
+        <element element="1"/>
+       </scale>
+      </Transform>
+      <properties Type="RenderAndCollider" FilePath="objects/hands/Righthand.cdf" Material="Default" IsUsingRawAnimationName="false" Animation="objects/hands/righthand_take_001.caf" Loop="true" AnimSpeed="1">
        <IEditorEntityComponent />
        <Render ShadowSpec="Low" IgnoreVisArea="false" IgnoreTerrainLayerBlend="false" IgnoreDecalBlend="false" ViewDistRatio="100" LODDistance="100" GIMode="None"/>
        <Physics WeightType="EWeightType::Mass" Density="9.9999997e-05" Mass="10"/>

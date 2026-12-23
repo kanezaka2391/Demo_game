@@ -1,0 +1,7 @@
+<ControllerDef>
+ <Tags filename="Animations/Mannequin/Hands/Right/RightHandTags.xml"/>
+ <Fragments filename="Animations/Mannequin/Hands/Right/RightHandFragments.xml"/>
+ <FragmentDefs><Grip scopes="RightHand" flags="Persistent+AutoReinstall"/></FragmentDefs>
+ <ScopeContextDefs><RightHandCharacter/></ScopeContextDefs>
+ <ScopeDefs><RightHand layer="0" numLayers="1" context="RightHandCharacter"/></ScopeDefs>
+</ControllerDef>
