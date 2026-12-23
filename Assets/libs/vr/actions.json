@@ -19,6 +19,50 @@
       "name": "/actions/hands/in/SkeletonRight",
       "type": "skeleton",
       "skeleton": "/skeleton/hand/right"
+    },
+    {
+      "name": "/actions/hands/in/TriggerValue",
+      "type": "vector1"
+    },
+    {
+      "name": "/actions/hands/in/TriggerClick",
+      "type": "boolean"
+    },
+    {
+      "name": "/actions/hands/in/GripValue",
+      "type": "vector1"
+    },
+    {
+      "name": "/actions/hands/in/GripClick",
+      "type": "boolean"
+    },
+    {
+      "name": "/actions/hands/in/Thumbstick",
+      "type": "vector2"
+    },
+    {
+      "name": "/actions/hands/in/ThumbstickClick",
+      "type": "boolean"
+    },
+    {
+      "name": "/actions/hands/in/ThumbstickTouch",
+      "type": "boolean"
+    },
+    {
+      "name": "/actions/hands/in/ButtonAClick",
+      "type": "boolean"
+    },
+    {
+      "name": "/actions/hands/in/ButtonATouch",
+      "type": "boolean"
+    },
+    {
+      "name": "/actions/hands/in/ButtonBClick",
+      "type": "boolean"
+    },
+    {
+      "name": "/actions/hands/in/ButtonBTouch",
+      "type": "boolean"
     }
   ],
   "action_sets": [
@@ -30,9 +74,20 @@
   "localization": [
     {
       "language_tag": "en_US",
-      "/actions/hands": "Hand Tracking",
+      "/actions/hands": "Hand Tracking & Controller Input",
       "/actions/hands/in/SkeletonLeft": "Left Hand Skeleton",
-      "/actions/hands/in/SkeletonRight": "Right Hand Skeleton"
+      "/actions/hands/in/SkeletonRight": "Right Hand Skeleton",
+      "/actions/hands/in/TriggerValue": "Trigger Value",
+      "/actions/hands/in/TriggerClick": "Trigger Click",
+      "/actions/hands/in/GripValue": "Grip Value",
+      "/actions/hands/in/GripClick": "Grip Click",
+      "/actions/hands/in/Thumbstick": "Thumbstick",
+      "/actions/hands/in/ThumbstickClick": "Thumbstick Click",
+      "/actions/hands/in/ThumbstickTouch": "Thumbstick Touch",
+      "/actions/hands/in/ButtonAClick": "A/X Click",
+      "/actions/hands/in/ButtonATouch": "A/X Touch",
+      "/actions/hands/in/ButtonBClick": "B/Y Click",
+      "/actions/hands/in/ButtonBTouch": "B/Y Touch"
     }
   ]
 }

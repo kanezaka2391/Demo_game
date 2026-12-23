@@ -14,6 +14,88 @@
           "output": "/actions/hands/in/skeletonright",
           "path": "/user/hand/right/input/skeleton/right"
         }
+      ],
+      "sources": [
+        {
+          "path": "/user/hand/left/input/trigger",
+          "mode": "trigger",
+          "inputs": {
+            "pull": { "output": "/actions/hands/in/triggervalue" },
+            "click": { "output": "/actions/hands/in/triggerclick" }
+          }
+        },
+        {
+          "path": "/user/hand/right/input/trigger",
+          "mode": "trigger",
+          "inputs": {
+            "pull": { "output": "/actions/hands/in/triggervalue" },
+            "click": { "output": "/actions/hands/in/triggerclick" }
+          }
+        },
+        {
+          "path": "/user/hand/left/input/grip",
+          "mode": "force_sensor",
+          "inputs": {
+            "force": { "output": "/actions/hands/in/gripvalue" }
+          }
+        },
+        {
+          "path": "/user/hand/right/input/grip",
+          "mode": "force_sensor",
+          "inputs": {
+            "force": { "output": "/actions/hands/in/gripvalue" }
+          }
+        },
+        {
+          "path": "/user/hand/left/input/thumbstick",
+          "mode": "joystick",
+          "inputs": {
+            "position": { "output": "/actions/hands/in/thumbstick" },
+            "click": { "output": "/actions/hands/in/thumbstickclick" },
+            "touch": { "output": "/actions/hands/in/thumbsticktouch" }
+          }
+        },
+        {
+          "path": "/user/hand/right/input/thumbstick",
+          "mode": "joystick",
+          "inputs": {
+            "position": { "output": "/actions/hands/in/thumbstick" },
+            "click": { "output": "/actions/hands/in/thumbstickclick" },
+            "touch": { "output": "/actions/hands/in/thumbsticktouch" }
+          }
+        },
+        {
+          "path": "/user/hand/left/input/a",
+          "mode": "button",
+          "inputs": {
+            "click": { "output": "/actions/hands/in/buttonaclick" },
+            "touch": { "output": "/actions/hands/in/buttonatouch" }
+          }
+        },
+        {
+          "path": "/user/hand/right/input/a",
+          "mode": "button",
+          "inputs": {
+            "click": { "output": "/actions/hands/in/buttonaclick" },
+            "touch": { "output": "/actions/hands/in/buttonatouch" }
+          }
+        },
+        {
+          "path": "/user/hand/left/input/b",
+          "mode": "button",
+          "inputs": {
+            "click": { "output": "/actions/hands/in/buttonbclick" },
+            "touch": { "output": "/actions/hands/in/buttonbtouch" }
+          }
+        },
+        {
+          "path": "/user/hand/right/input/b",
+          "mode": "button",
+          "inputs": {
+            "click": { "output": "/actions/hands/in/buttonbclick" },
+            "touch": { "output": "/actions/hands/in/buttonbtouch" }
+          }
+        }
       ]
     }
   }
