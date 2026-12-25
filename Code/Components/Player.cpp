@@ -42,8 +42,18 @@ CRY_STATIC_AUTO_REGISTER_FUNCTION(&RegisterPlayerComponent);
 void CPlayerComponent::Initialize() {
 	m_vrHands.SetContext(m_pEntity, &m_vrUIInteractor);
 	m_vrUIInteractor.SetHumanHandsToggleCallback([this]() {
-		m_bShowHumanHands = !m_bShowHumanHands;
-		CryLogAlways("[UIButton] Human hands %s", m_bShowHumanHands ? "shown" : "hidden");
+		const EHandMode prevMode = m_handMode;
+		const int nextMode = (static_cast<int>(m_handMode) + 1) % 3;
+		m_handMode = static_cast<EHandMode>(nextMode);
+		if (prevMode == EHandMode::HandOpenVRSkeleton && m_handMode != EHandMode::HandOpenVRSkeleton)
+		{
+			m_vrAnimator.ClearDebugCubes();
+		}
+		const char* modeName =
+			(m_handMode == EHandMode::ControllerGrip) ? "A: Controller + Grip" :
+			(m_handMode == EHandMode::HandGrip) ? "B: Hand + Grip" :
+			"C: Hand + OpenVR Skeleton";
+		CryLogAlways("[UIButton] Hand mode -> %s", modeName);
 	});
   // Mark the entity to be replicated over the network
   m_pEntity->GetNetEntity()->BindToNetwork();
@@ -248,6 +258,8 @@ void CPlayerComponent::InitializeLocalPlayer()
       !pEntitySystem->FindEntityByName("Camera_Player") ||
       !pEntitySystem->FindEntityByName("LeftController-1") ||
       !pEntitySystem->FindEntityByName("RightController-1") ||
+      !pEntitySystem->FindEntityByName("LeftHand-1") ||
+      !pEntitySystem->FindEntityByName("RightHand-1") ||
       !pEntitySystem->FindEntityByName("Body_Player")) {
     if (!m_localInitDeferredLogged) {
       CryLogAlways("Player setup deferred until Camera_Player and both "
@@ -345,6 +357,8 @@ void CPlayerComponent::InitializeLocalPlayer()
   // === 输出骨骼关节信息 ===
   DumpEntitySkeletonJoints("LeftController-1");
   DumpEntitySkeletonJoints("RightController-1");
+  DumpEntitySkeletonJoints("LeftHand-1");
+  DumpEntitySkeletonJoints("RightHand-1");
   DumpEntitySkeletonJoints("Body_Player");
 
   // Temporarily disabled for VR stability A/B: this diagnostic-only action
@@ -721,14 +735,16 @@ void CPlayerComponent::ProcessEvent(const SEntityEvent &event) {
         if (m_pRightHandEntity && pRightCtrl)
           m_pRightHandEntity->SetWorldTM(pRightCtrl->GetWorldTM());
 
+        const bool showHumanHands = (m_handMode != EHandMode::ControllerGrip);
+
         if (m_pLeftHandEntity)
-          m_pLeftHandEntity->Hide(!m_bShowHumanHands);
+          m_pLeftHandEntity->Hide(!showHumanHands);
         if (m_pRightHandEntity)
-          m_pRightHandEntity->Hide(!m_bShowHumanHands);
+          m_pRightHandEntity->Hide(!showHumanHands);
         if (pLeftCtrl)
-          pLeftCtrl->Hide(m_bShowHumanHands);
+          pLeftCtrl->Hide(showHumanHands);
         if (pRightCtrl)
-          pRightCtrl->Hide(m_bShowHumanHands);
+          pRightCtrl->Hide(showHumanHands);
 
         // === VR Controller Interaction（行业标准：Kinematic Follow + 历史速度投掷）===
         auto handleControllerInteraction = [&](IEntity* pCtrl, EHmdController ctrlId,
@@ -748,13 +764,18 @@ void CPlayerComponent::ProcessEvent(const SEntityEvent &event) {
 
         m_vrUIInteractor.UpdateVisibility(leftHit, rightHit);
 
-        // === 关节动画控制 (Trigger, Grip, Joystick) ===
-        if (bLeftValid && pController)
+        // === 关节动画控制 (A/B: Mannequin Grip, C: OpenVR Hand Skeleton) ===
+        // Re-read m_handMode after UI interaction so a C->A switch in this frame
+        // does not immediately respawn the debug cubes that ClearDebugCubes() just removed.
+        const bool useOpenVRSkeleton = (m_handMode == EHandMode::HandOpenVRSkeleton);
+        const bool leftSkelApplied = useOpenVRSkeleton && m_vrAnimator.UpdateHandSkeleton(m_pLeftHandEntity, true, pHmdDevice);
+        if (bLeftValid && pController && !leftSkelApplied)
           UpdateLeftHandMannequin(frameTime, pController->GetGripValue(m_vrInput.GetLeftHandController()));
         if (bLeftValid) {
           m_vrAnimator.UpdateHandAnimation(pLeftCtrl, m_vrInput.GetLeftHandController(), frameTime, true, pController);
         }
-        if (bRightValid && pController)
+        const bool rightSkelApplied = useOpenVRSkeleton && m_vrAnimator.UpdateHandSkeleton(m_pRightHandEntity, false, pHmdDevice);
+        if (bRightValid && pController && !rightSkelApplied)
           UpdateRightHandMannequin(frameTime, pController->GetGripValue(m_vrInput.GetRightHandController()));
         if (bRightValid) {
           m_vrAnimator.UpdateHandAnimation(pRightCtrl, m_vrInput.GetRightHandController(), frameTime, false, pController);
@@ -826,6 +847,7 @@ void CPlayerComponent::ProcessEvent(const SEntityEvent &event) {
     ResetRightHandMannequin();
     m_vrUIInteractor.Reset();
     m_vrHands.Reset();
+    m_vrAnimator.ClearDebugCubes();
     m_localPlayerInitialized = false;
     m_pLeftHandEntity = nullptr;
     m_pRightHandEntity = nullptr;

@@ -110,7 +110,13 @@ protected:
 	bool m_isAlive = false;
 	bool m_localPlayerInitialized = false;
 	bool m_localInitDeferredLogged = false;
-	bool m_bShowHumanHands = false;
+	enum class EHandMode : uint8
+	{
+		ControllerGrip = 0,     // A: 控制器模型 + Mannequin Grip
+		HandGrip = 1,           // B: 手部模型 + Mannequin Grip
+		HandOpenVRSkeleton = 2, // C: 手部模型 + OpenVR 手部骨架
+	};
+	EHandMode m_handMode = EHandMode::ControllerGrip;
 	struct SLeftHandMannequin;
 	SLeftHandMannequin* m_pLeftHandMannequin = nullptr;
 	void UpdateLeftHandMannequin(float frameTime, float grip);
