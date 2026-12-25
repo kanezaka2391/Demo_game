@@ -5,11 +5,14 @@
 #include <CryMath/Cry_Vector3.h>
 
 struct IEntity;
+struct IHmdDevice;
 
 class CVRPlayerAnimator
 {
 public:
 	void UpdateHandAnimation(IEntity* pEnt, EHmdController ctrlId, float frameTime, bool isLeftHand, const IHmdController* pController);
+	bool UpdateHandSkeleton(IEntity* pHandEnt, bool isLeftHand, IHmdDevice* pHmdDevice);
+	void ClearDebugCubes();
 
 private:
 	float s_smoothGripL = 0.0f;

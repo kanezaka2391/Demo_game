@@ -25,18 +25,18 @@ add_sources("Code_uber.cpp"
 add_sources("Components_uber.cpp"
     PROJECTS Game
     SOURCE_GROUP "Components"
-		"Components/Player.cpp"
-		"Components/Player.h"
-		"Components/CVRUIInteractor.cpp"
-		"Components/CVRUIInteractor.h"
-		"Components/CVRPlayerInput.cpp"
-		"Components/CVRPlayerInput.h"
-		"Components/CVRPlayerAnimator.cpp"
-		"Components/CVRPlayerAnimator.h"
-		"Components/CVRPlayerHands.cpp"
-		"Components/CVRPlayerHands.h"
 		"Components/CPlayerUI.cpp"
+		"Components/CVRPlayerAnimator.cpp"
+		"Components/CVRPlayerHands.cpp"
+		"Components/CVRPlayerInput.cpp"
+		"Components/CVRUIInteractor.cpp"
+		"Components/Player.cpp"
 		"Components/CPlayerUI.h"
+		"Components/CVRPlayerAnimator.h"
+		"Components/CVRPlayerHands.h"
+		"Components/CVRPlayerInput.h"
+		"Components/CVRUIInteractor.h"
+		"Components/Player.h"
 )
 
 if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/CVarOverrides.h")
@@ -150,4 +150,8 @@ endif()
 
 #BEGIN-CUSTOM
 # Make any custom changes here, modifications outside of the block will be discarded on regeneration.
+target_include_directories(${THIS_PROJECT}
+PRIVATE
+    "${CRYENGINE_DIR}/Code/CryPlugins/VR/CryOpenVR/Interface"
+)
 #END-CUSTOM
